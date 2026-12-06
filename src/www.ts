@@ -858,6 +858,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 </section>
 </main>
 <script>${script}</script>
+<script data-goatcounter="https://goat-aarvin.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 `;
