@@ -1,4 +1,4 @@
-import { ATLAS_Z, FRONTIER_SWE_TASKS, FRONTIER_TASKS, SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
+import { ATLAS_Z, BENCHMARK_STATS, FRONTIER_SWE_TASKS, FRONTIER_TASKS, INDEX_STATS, SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
 import { models } from "./data.ts";
 
 export type IndexResult = {
@@ -13,20 +13,7 @@ const benchmarks: readonly BenchmarkKey[] = ["atlas", "frontierCode", "frontierS
 
 export const total = benchmarks.length;
 
-const stats = (values: readonly number[]): { readonly mean: number; readonly std: number } => {
-	const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-	const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
-	return { mean, std: Math.sqrt(variance) };
-};
-
-const benchmarkStats = Object.fromEntries(
-	benchmarks.map((key) => {
-		const scores = Object.values(models)
-			.map((data) => data.benchmarks[key].score)
-			.filter((score): score is number => score !== null);
-		return [key, stats(scores)] as const;
-	}),
-) as Readonly<Record<BenchmarkKey, { readonly mean: number; readonly std: number }>>;
+const benchmarkStats = BENCHMARK_STATS;
 
 const standardError = (model: string, key: BenchmarkKey): number | null => {
 	const entry = models[model]!.benchmarks[key];
@@ -68,7 +55,7 @@ const rawMeans = Object.fromEntries(
 	}),
 );
 
-const indexStats = stats(Object.values(rawMeans).map((entry) => entry.mean));
+const indexStats = INDEX_STATS;
 
 const results = Object.fromEntries(
 	Object.keys(models).map((model) => {

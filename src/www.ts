@@ -69,6 +69,7 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 	google: "Google",
 	meta: "Meta",
 	openai: "OpenAI",
+	spacexsi: "SpaceXSI",
 };
 const vendorKeys = Object.keys(vendors) as readonly Vendor[];
 
@@ -865,6 +866,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>Grok 4.7 from SpaceXSI has been added.</li>
 <li>2.1 adds FrontierSWE as a fourth benchmark, with its cost included in the cost comparison. Models not yet scored on it are now marked incomplete.</li>
 <li>The index has been re-done as 2.0 over fewer, higher-quality evaluations as opposed to the large set of evaluations used in 1.0.</li>
 </ul>

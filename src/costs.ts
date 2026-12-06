@@ -1,3 +1,4 @@
+import { COST_LOG_MEANS } from "./constants.ts";
 import { models } from "./data.ts";
 
 export type CostResult = {
@@ -11,16 +12,7 @@ const benchmarks: readonly CostBenchmark[] = ["frontierCode", "frontierSwe", "vi
 
 export const costTotal = benchmarks.length;
 
-const logMeans = Object.fromEntries(
-	benchmarks.map((key) => {
-		const logs = Object.values(models)
-			.map((data) => data.benchmarks[key].cost)
-			.filter((spend): spend is number => spend !== null)
-			.map((spend) => Math.log(spend));
-		const mean = logs.reduce((sum, value) => sum + value, 0) / logs.length;
-		return [key, mean] as const;
-	}),
-) as Readonly<Record<CostBenchmark, number>>;
+const logMeans = COST_LOG_MEANS;
 
 const costs = Object.fromEntries(
 	Object.keys(models).map((model) => {

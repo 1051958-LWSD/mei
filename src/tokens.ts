@@ -1,3 +1,4 @@
+import { TOKENS_LOG_MEANS } from "./constants.ts";
 import { models } from "./data.ts";
 
 export type UsageResult = {
@@ -11,16 +12,7 @@ const benchmarks: readonly TokenBenchmark[] = ["frontierCode", "vibe"];
 
 export const usageTotal = benchmarks.length;
 
-const logMeans = Object.fromEntries(
-	benchmarks.map((key) => {
-		const logs = Object.values(models)
-			.map((data) => data.benchmarks[key].tokens)
-			.filter((tokens): tokens is number => tokens !== null)
-			.map((tokens) => Math.log(tokens));
-		const mean = logs.reduce((sum, value) => sum + value, 0) / logs.length;
-		return [key, mean] as const;
-	}),
-) as Readonly<Record<TokenBenchmark, number>>;
+const logMeans = TOKENS_LOG_MEANS;
 
 const usages = Object.fromEntries(
 	Object.keys(models).map((model) => {

@@ -28,6 +28,7 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 	google: "Google",
 	meta: "Meta",
 	openai: "OpenAI",
+	spacexsi: "SpaceXSI",
 };
 
 const esc = (text: string): string => text.replace(/[\\`*_{}[\]<>|]/g, (ch) => `\\${ch}`);
