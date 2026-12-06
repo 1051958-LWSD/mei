@@ -1,4 +1,4 @@
-import { SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
+import { SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
 import { cost, costTotal } from "./costs.ts";
 import { result, total } from "./index.ts";
@@ -14,7 +14,8 @@ type Row = {
 	readonly cost: number;
 	readonly incomplete: boolean;
 	readonly atlas: number | null;
-	readonly frontier: number | null;
+	readonly frontierCode: number | null;
+	readonly frontierSwe: number | null;
 	readonly vibe: number | null;
 };
 
@@ -41,7 +42,8 @@ const rows = (): readonly Row[] =>
 				atlas: data.benchmarks.atlas.score,
 				cost: spend.ratio,
 				error: score.error,
-				frontier: data.benchmarks.frontier.score,
+				frontierCode: data.benchmarks.frontierCode.score,
+				frontierSwe: data.benchmarks.frontierSwe.score,
 				incomplete: score.count < total || tokens.count < usageTotal || spend.count < costTotal,
 				index: score.score,
 				model,
@@ -54,8 +56,8 @@ const rows = (): readonly Row[] =>
 		.toSorted((a, b) => b.index - a.index || a.model.localeCompare(b.model));
 
 const table = (list: readonly Row[]): string => {
-	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "Frontier", "Vibe"];
-	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
+	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "FrontierCode", "FrontierSWE", "Vibe"];
+	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
 	const body = list.map((row) => [
 		`${esc(row.model)}${row.incomplete ? " \u2020" : ""}`,
 		vendorNames[row.vendor],
@@ -65,7 +67,8 @@ const table = (list: readonly Row[]): string => {
 		`${row.tokens.toFixed(2)}${times}`,
 		`${row.cost.toFixed(2)}${times}`,
 		row.atlas === null ? dash : row.atlas.toFixed(2),
-		row.frontier === null ? dash : row.frontier.toFixed(1),
+		row.frontierCode === null ? dash : row.frontierCode.toFixed(1),
+		row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1),
 		row.vibe === null ? dash : row.vibe.toFixed(2),
 	]);
 	return [head, align, ...body].map((line) => `| ${line.join(" | ")} |`).join("\n");
@@ -78,7 +81,7 @@ const chart = (title: string, file: string): string => `![${title}](${base}${fil
 export function readme(): string {
 	const list = rows();
 	return [
-		"The Models Engineering Index 2.0 combines various high-quality evaluations to accurately assess language models\u2019 engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.",
+		`The Models Engineering Index ${VERSION} combines various high-quality evaluations to accurately assess language models\u2019 engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.`,
 		"",
 		"## Index",
 		"",
@@ -116,7 +119,7 @@ export function readme(): string {
 		"",
 		"1. Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.",
 		`2. The index is the mean of a model\u2019s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.`,
-		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier\u2019s comes from a binomial on its task count. Vibe\u2019s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
+		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier\u2019s comes from a binomial on its task count. FrontierSWE\u2019s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. Vibe\u2019s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
 		`4. Tokens and cost are compared on a log scale. For each benchmark, take the log of a model\u2019s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.`,
 		"",
 		"## Caveats",
@@ -128,6 +131,7 @@ export function readme(): string {
 		"## Credits",
 		"",
 		"- FrontierCode: [Cognition](https://cognition.com/)",
+		"- FrontierSWE: [Proximal](https://www.frontierswe.com/)",
 		"- SWE Atlas: [Scale](https://scale.com/)",
 		"- Vibe Code Bench: [Vals AI](https://www.vals.ai/home)",
 		"",

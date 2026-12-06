@@ -1,4 +1,4 @@
-import { ATLAS_Z, FRONTIER_TASKS, SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
+import { ATLAS_Z, FRONTIER_SWE_TASKS, FRONTIER_TASKS, SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
 import { models } from "./data.ts";
 
 export type IndexResult = {
@@ -7,9 +7,9 @@ export type IndexResult = {
 	readonly count: number;
 };
 
-type BenchmarkKey = "atlas" | "frontier" | "vibe";
+type BenchmarkKey = "atlas" | "frontierCode" | "frontierSwe" | "vibe";
 
-const benchmarks: readonly BenchmarkKey[] = ["atlas", "frontier", "vibe"];
+const benchmarks: readonly BenchmarkKey[] = ["atlas", "frontierCode", "frontierSwe", "vibe"];
 
 export const total = benchmarks.length;
 
@@ -36,9 +36,17 @@ const standardError = (model: string, key: BenchmarkKey): number | null => {
 	if (key === "atlas") {
 		return models[model]!.benchmarks.atlas.margin! / ATLAS_Z;
 	}
-	if (key === "frontier") {
+	if (key === "frontierCode") {
 		const p = entry.score / 100;
 		return 100 * Math.sqrt((p * (1 - p)) / FRONTIER_TASKS);
+	}
+	if (key === "frontierSwe") {
+		const { margin } = models[model]!.benchmarks.frontierSwe;
+		if (margin !== null) {
+			return margin;
+		}
+		const p = entry.score / 100;
+		return 100 * Math.sqrt((p * (1 - p)) / FRONTIER_SWE_TASKS);
 	}
 	return models[model]!.benchmarks.vibe.margin!;
 };

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { GITHUB_STARS, GITHUB_URL, SCALE_CENTER, SCALE_SPREAD } from "./constants.ts";
+import { GITHUB_STARS, GITHUB_URL, SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
 import { result, total } from "./index.ts";
 import { cost, costTotal } from "./costs.ts";
@@ -18,7 +18,8 @@ type Row = {
 	readonly cost: number;
 	readonly costScored: number;
 	readonly atlas: number | null;
-	readonly frontier: number | null;
+	readonly frontierCode: number | null;
+	readonly frontierSwe: number | null;
 	readonly vibe: number | null;
 };
 
@@ -86,7 +87,8 @@ const rows: readonly Row[] = Object.entries(models)
 			cost: spend.ratio,
 			costScored: spend.count,
 			error: index.error,
-			frontier: data.benchmarks.frontier.score,
+			frontierCode: data.benchmarks.frontierCode.score,
+			frontierSwe: data.benchmarks.frontierSwe.score,
 			index: index.score,
 			model,
 			scored: index.count,
@@ -571,7 +573,8 @@ const columns: readonly {
 	{ cell: (row) => `${row.tokens.toFixed(2)}${times}`, key: "tokens", label: "Tokens" },
 	{ cell: (row) => `${row.cost.toFixed(2)}${times}`, key: "cost", label: "Cost" },
 	{ cell: (row) => (row.atlas === null ? dash : row.atlas.toFixed(2)), key: "atlas", label: "Atlas" },
-	{ cell: (row) => (row.frontier === null ? dash : row.frontier.toFixed(1)), key: "frontier", label: "Frontier" },
+	{ cell: (row) => (row.frontierCode === null ? dash : row.frontierCode.toFixed(1)), key: "frontierCode", label: "FrontierCode" },
+	{ cell: (row) => (row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1)), key: "frontierSwe", label: "FrontierSWE" },
 	{ cell: (row) => (row.vibe === null ? dash : row.vibe.toFixed(2)), key: "vibe", label: "Vibe" },
 ];
 
@@ -597,8 +600,8 @@ const csvCell = (value: string | number | null): string => {
 	return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 const csv = [
-	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "frontier", "vibe"],
-	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.frontier, row.vibe]),
+	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "frontiercode", "frontierswe", "vibe"],
+	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.frontierCode, row.frontierSwe, row.vibe]),
 ]
 	.map((line) => line.map(csvCell).join(","))
 	.join("\n");
@@ -794,7 +797,7 @@ const html = `<!doctype html>
 <meta name="theme-color" content="${light.bg}" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="${dark.bg}" media="(prefers-color-scheme:dark)">
 <meta name="description" content="The Models Engineering Index combines various high-quality evaluations to accurately assess language models&#39; engineering performance.">
-<title>Models Engineering Index 2.0</title>
+<title>Models Engineering Index ${VERSION}</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon)}">
 <style>
 ${css}
@@ -804,8 +807,8 @@ ${css}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${patterns}</defs></svg>
 <main>
 <header>
-<h1 class="sr">Models Engineering Index 2.0</h1>
-<p class="lede">The ${icon}Models Engineering Index 2.0 combines various high-quality evaluations to accurately assess language models&rsquo; engineering performance.</p>
+<h1 class="sr">Models Engineering Index ${VERSION}</h1>
+<p class="lede">The ${icon}Models Engineering Index ${VERSION} combines various high-quality evaluations to accurately assess language models&rsquo; engineering performance.</p>
 <p class="lede">Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.</p>
 <p class="star"><a href="${GITHUB_URL}" rel="noreferrer" aria-label="Star on GitHub, ${GITHUB_STARS} stars">${starIcon}Star on GitHub</a> <span class="count">(${GITHUB_STARS})</span></p>
 <div class="controls" role="group" aria-label="Show vendors">${chips}</div>
@@ -826,7 +829,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <ol class="prose method" role="list">
 <li>Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.</li>
 <li>The index is the mean of a model&rsquo;s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.</li>
-<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier&rsquo;s comes from a binomial on its task count. Vibe&rsquo;s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
+<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier&rsquo;s comes from a binomial on its task count. FrontierSWE&rsquo;s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. Vibe&rsquo;s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
 <li>Tokens and cost are compared on a log scale. For each benchmark, take the log of a model&rsquo;s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.</li>
 </ol>
 <h2>Caveats</h2>
@@ -850,6 +853,8 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <dl class="exports">
 <dt>FrontierCode</dt>
 <dd><a href="https://cognition.com/" rel="noreferrer">Cognition</a></dd>
+<dt>FrontierSWE</dt>
+<dd><a href="https://www.frontierswe.com/" rel="noreferrer">Proximal</a></dd>
 <dt>SWE Atlas</dt>
 <dd><a href="https://scale.com/" rel="noreferrer">Scale</a></dd>
 <dt>Vibe Code Bench</dt>
@@ -860,6 +865,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>2.1 adds FrontierSWE as a fourth benchmark, with its cost included in the cost comparison. Models not yet scored on it are now marked incomplete.</li>
 <li>The index has been re-done as 2.0 over fewer, higher-quality evaluations as opposed to the large set of evaluations used in 1.0.</li>
 </ul>
 </section>
