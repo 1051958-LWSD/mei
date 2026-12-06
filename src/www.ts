@@ -672,7 +672,7 @@ const darkTheme = theme(dark, (hex) => mix(hex, dark.bg, 0.3), (hex) => mix(hex,
 
 const starIcon = `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 .5l2.2 4.9 5.3.5-4 3.6 1.2 5.2L8 11.9l-4.7 2.8 1.2-5.2-4-3.6 5.3-.5z"/></svg>`;
 
-const font = (await readFile(join(import.meta.dirname, "..", "www", "Nimbus.woff2"))).toString("base64");
+const font = (await readFile(join(import.meta.dirname, "..", "Nimbus.woff2"))).toString("base64");
 
 const css = `
 @font-face{font-family:Nimbus;src:url(data:font/woff2;base64,${font}) format("woff2");font-display:block}
