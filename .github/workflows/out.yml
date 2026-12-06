@@ -1,0 +1,39 @@
+name: out
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - www/**
+      - .github/workflows/out.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: out
+  cancel-in-progress: false
+
+jobs:
+  out:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: node src/out.ts
+      - run: node src/www.ts
+      - name: Commit
+        run: |
+          git add README.md index.html out
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "out"
+          git push
