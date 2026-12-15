@@ -83,15 +83,6 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 85.22, margin: 2.62, tokens: 21690000, cost: 16.01 },
 		},
 	},
-	"astra-6.2": {
-		vendor: "openai",
-		benchmarks: {
-			atlas: { score: 60.46, margin: 5.88, tokens: null, cost: null },
-			frontierCode: { score: 44.2, tokens: 46000, cost: 5.97 },
-			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
-			vibe: { score: 78.57, margin: 3.47, tokens: 7110000, cost: 7.92 },
-		},
-	},
 	"terra-6.1": {
 		vendor: "openai",
 		benchmarks: {
