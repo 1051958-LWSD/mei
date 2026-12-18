@@ -859,6 +859,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>Gemini Helium from Google has been added.</li>
 <li>GPT-6.3 Astra from OpenAI has been added.</li>
 <li>Grok 4.7 from SpaceXSI has been added.</li>
 <li>2.1 adds FrontierSWE as a fourth benchmark, with its cost included in the cost comparison. Models not yet scored on it are now marked incomplete.</li>

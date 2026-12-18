@@ -65,6 +65,15 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 76.16, margin: 3.76, tokens: 17300000, cost: 4.55 },
 		},
 	},
+	"helium": {
+		vendor: "google",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: 37, tokens: 60600, cost: 1.24 },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
+			vibe: { score: 74.88, margin: 3.9, tokens: 6760000, cost: 2.1 },
+		},
+	},
 	"sol-6.2": {
 		vendor: "openai",
 		benchmarks: {
