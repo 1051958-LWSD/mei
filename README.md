@@ -1,4 +1,4 @@
-The Models Engineering Index 2.1 combines various high-quality evaluations to accurately assess language models’ engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.
+The Models Engineering Index 2.2 combines various high-quality evaluations to accurately assess language models’ engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.
 
 ## Index
 
@@ -32,22 +32,21 @@ A dash means the model was not scored on that benchmark. † marks incomplete mo
 
 | Model | Vendor | Index | Error | Scored | Tokens | Cost | Atlas | FrontierCode | FrontierSWE | Vibe |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| fable-5.2 | Anthropic | 51.03 | ±3.57 | 4/4 | 1.40× | 3.81× | 80.55 | 50.2 | 69.9 | 83.52 |
-| astra-6.3 † | OpenAI | 46.44 | ±4.35 | 2/4 | 0.54× | 2.19× | – | 44.1 | – | 85.22 |
-| opus-5.5 | Anthropic | 43.79 | ±3.84 | 4/4 | 2.86× | 3.36× | 77.45 | 47.3 | 62.3 | 78.49 |
-| neon-4 | Google | 42.11 | ±3.57 | 4/4 | 0.76× | 1.34× | 72.01 | 46.2 | 62.4 | 80.23 |
-| sonnet-5.5 | Anthropic | 39.27 | ±3.97 | 4/4 | 4.66× | 3.32× | 68.28 | 42.2 | 61.9 | 80.88 |
-| carbon-4 | Google | 37.75 | ±3.17 | 4/4 | 0.88× | 1.29× | 71.45 | 42.6 | 61.2 | 75.77 |
-| hydrogen-4 | Google | 34.50 | ±3.62 | 4/4 | 0.98× | 1.05× | 71.98 | 38.9 | 53.1 | 76.16 |
+| fable-5.2 | Anthropic | 51.03 | ±3.57 | 4/4 | 1.40× | 4.88× | 80.55 | 50.2 | 69.9 | 83.52 |
+| astra-6.3 † | OpenAI | 46.44 | ±4.35 | 2/4 | 0.54× | 2.11× | – | 44.1 | – | 85.22 |
+| opus-5.5 | Anthropic | 43.79 | ±3.84 | 4/4 | 2.86× | 3.28× | 77.45 | 47.3 | 62.3 | 78.49 |
+| neon-4 | Google | 42.11 | ±3.57 | 4/4 | 0.76× | 1.53× | 72.01 | 46.2 | 62.4 | 80.23 |
+| sonnet-5.5 | Anthropic | 39.27 | ±3.97 | 4/4 | 4.66× | 3.03× | 68.28 | 42.2 | 61.9 | 80.88 |
+| carbon-4 | Google | 37.75 | ±3.17 | 4/4 | 0.88× | 1.48× | 71.45 | 42.6 | 61.2 | 75.77 |
 | sol-6.2 † | OpenAI | 34.44 | ±3.81 | 3/4 | 0.44× | 0.52× | 60.48 | 43.8 | – | 79.48 |
-| helium † | Google | 30.80 | ±4.79 | 3/4 | 0.38× | 0.46× | – | 37.0 | 55.2 | 74.88 |
-| terra-6.1 † | OpenAI | 25.90 | ±5.12 | 2/4 | 1.97× | 1.37× | 57.69 | – | – | 75.52 |
-| haiku-5.5 | Anthropic | 23.16 | ±3.72 | 4/4 | 2.62× | 0.34× | 59.43 | 28.9 | 43.8 | 76.59 |
-| ergo-1.0 † | Amazon | 17.97 | ±4.58 | 3/4 | 1.68× | 0.56× | 64.51 | – | 31.5 | 68.51 |
-| wonder-1.0 | Meta | 17.83 | ±4.09 | 4/4 | 0.20× | 0.83× | 64.83 | 25.3 | 40.2 | 67.09 |
-| grok-4.7 | SpaceXSI | 16.16 | ±4.75 | 4/4 | 0.79× | 3.93× | 62.13 | 28.9 | 29.5 | 69.07 |
-| ember-1.0 † | Meta | 11.93 | ±5.17 | 2/4 | 0.22× | 0.01× | 55.99 | – | – | 63.96 |
-| luna-6 † | OpenAI | 8.18 | ±4.18 | 3/4 | 1.36× | 0.12× | 50.80 | 22.7 | – | 65.31 |
+| helium † | Google | 30.80 | ±4.79 | 3/4 | 0.38× | 0.43× | – | 37.0 | 55.2 | 74.88 |
+| terra-6.1 † | OpenAI | 25.90 | ±5.12 | 2/4 | 1.97× | 0.79× | 57.69 | – | – | 75.52 |
+| haiku-5.5 | Anthropic | 23.16 | ±3.72 | 4/4 | 2.62× | 0.38× | 59.43 | 28.9 | 43.8 | 76.59 |
+| ergo-1.0 † | Amazon | 17.97 | ±4.58 | 3/4 | 1.68× | 0.70× | 64.51 | – | 31.5 | 68.51 |
+| wonder-1.0 | Meta | 17.83 | ±4.09 | 4/4 | 0.20× | 0.97× | 64.83 | 25.3 | 40.2 | 67.09 |
+| grok-4.7 | SpaceXSI | 16.16 | ±4.75 | 4/4 | 0.79× | 3.09× | 62.13 | 28.9 | 29.5 | 69.07 |
+| ember-1.0 † | Meta | 11.93 | ±5.17 | 2/4 | 0.22× | 0.02× | 55.99 | – | – | 63.96 |
+| luna-6 † | OpenAI | 8.18 | ±4.18 | 3/4 | 1.36× | 0.09× | 50.80 | 22.7 | – | 65.31 |
 
 ## Method
 
