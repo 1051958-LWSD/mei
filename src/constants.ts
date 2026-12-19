@@ -3,7 +3,7 @@ export const SCALE_SPREAD = 12.5;
 export const ATLAS_Z = 1.96;
 export const FRONTIER_TASKS = 132;
 export const FRONTIER_SWE_TASKS = 34;
-export const VERSION = "2.1";
+export const VERSION = "2.2";
 
 // Reference statistics frozen from the 14 models scored before grok-4.7 was added.
 // Scores are measured against these, so adding a model does not move existing ones.
@@ -15,4 +15,5 @@ export const BENCHMARK_STATS = {
 } as const;
 export const INDEX_STATS = { mean: -0.11009070651774865, std: 0.9223731465872221 } as const;
 export const TOKENS_LOG_MEANS = { frontierCode: 11.613324694742316, vibe: 17.036061382994372 } as const;
-export const COST_LOG_MEANS = { frontierCode: 1.2476673790888495, frontierSwe: 4.358367195150827, vibe: 1.477986140970545 } as const;
+// COST_LOG_MEANS refreshed across the 15 models after removing hydrogen-4, including atlas.
+export const COST_LOG_MEANS = { atlas: 5.872469554569987, frontierCode: 1.227923936062963, frontierSwe: 4.477250976531775, vibe: 1.5670823398692266 } as const;
