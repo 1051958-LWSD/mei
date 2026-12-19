@@ -19,6 +19,7 @@ export const vendors: Readonly<Record<Vendor, string>> = {
 	meta: "#325eaf",
 	openai: "#2e9d4a",
 	spacexsi: "#8e44ad",
+	thinkingmachines: "#0d9488",
 };
 
 export const hatch = { gap: 5, stroke: 2 } as const;
@@ -107,6 +108,7 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 	meta: "Meta",
 	openai: "OpenAI",
 	spacexsi: "SpaceXSI",
+	thinkingmachines: "Thinking Machines",
 };
 
 const vendorKeys = Object.keys(vendors) as readonly Vendor[];

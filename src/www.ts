@@ -70,6 +70,7 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 	meta: "Meta",
 	openai: "OpenAI",
 	spacexsi: "SpaceXSI",
+	thinkingmachines: "Thinking Machines",
 };
 const vendorKeys = Object.keys(vendors) as readonly Vendor[];
 
