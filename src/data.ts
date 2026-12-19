@@ -146,7 +146,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 65.31, margin: 4.63, tokens: 63910000, cost: 1.35 },
 		},
 	},
-	"inkling-2-small": {
+	"small-2": {
 		vendor: "thinkingmachines",
 		benchmarks: {
 			atlas: { score: 61.89, margin: 5.83, tokens: null, cost: 130.95 },

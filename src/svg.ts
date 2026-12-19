@@ -112,6 +112,11 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 };
 
 const vendorKeys = Object.keys(vendors) as readonly Vendor[];
+const vendorSplit = Math.ceil(vendorKeys.length / 2);
+const vendorRows: readonly (readonly Vendor[])[] = [vendorKeys.slice(0, vendorSplit), vendorKeys.slice(vendorSplit)];
+const LEGEND_STEP = SWATCH + 8;
+const vendorRowWidth = (keys: readonly Vendor[]): number =>
+	keys.reduce((sum, vendor) => sum + SWATCH + 6 + measure(vendorNames[vendor], FONT_SIZE) + 20, 0) - 20;
 
 const num = (value: number): number => Math.round(value * 100) / 100;
 
@@ -233,14 +238,13 @@ const renderBarChart = (options: {
 	const errorRight = hasError
 		? left + PLOT_W + GAP + measure("00.00 ", FONT_SIZE) + Math.max(...items.map((item) => (item.errorText === undefined ? 0 : measure(item.errorText, FONT_SIZE))))
 		: valueRight;
-	const legendWidth =
-		vendorKeys.reduce((sum, vendor) => sum + SWATCH + 6 + measure(vendorNames[vendor], FONT_SIZE) + 20, 0) + SWATCH + 6 + measure("Incomplete", FONT_SIZE);
+	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Incomplete", FONT_SIZE));
 	const width = Math.max(errorRight, left + legendWidth) + MARGIN;
 	const refHeight = referenceOne ? FONT_SIZE * CAP + GAP : 0;
 	const top = MARGIN + refHeight;
 	const barsHeight = items.length * ROW_STEP - (ROW_STEP - BAR_H);
 	const legendY = top + barsHeight + MARGIN;
-	const height = legendY + SWATCH + MARGIN;
+	const height = legendY + LEGEND_STEP * 2 + SWATCH + MARGIN;
 
 	const px = (value: number): number => left + (value / ceiling) * PLOT_W;
 
@@ -279,16 +283,21 @@ const renderBarChart = (options: {
 		textNodes.push(textNode("1\u00d7", px(1), MARGIN + FONT_SIZE * CAP, FONT_SIZE, colors.muted, "middle", used));
 	}
 
-	let lx = left;
-	const legendBaseline = legendY + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
-	for (const vendor of vendorKeys) {
-		barNodes.push(`<rect x="${num(lx)}" y="${num(legendY)}" width="${SWATCH}" height="${SWATCH}" fill="${vendors[vendor]}"/>`);
-		const label = vendorNames[vendor];
-		textNodes.push(textNode(label, lx + SWATCH + 6, legendBaseline, FONT_SIZE, colors.text, "start", used));
-		lx += SWATCH + 6 + measure(label, FONT_SIZE) + 20;
-	}
-	barNodes.push(`<rect x="${num(lx)}" y="${num(legendY)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
-	textNodes.push(textNode("Incomplete", lx + SWATCH + 6, legendBaseline, FONT_SIZE, colors.text, "start", used));
+	vendorRows.forEach((row, r) => {
+		let lx = left;
+		const rowY = legendY + r * LEGEND_STEP;
+		const rowBaseline = rowY + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
+		for (const vendor of row) {
+			barNodes.push(`<rect x="${num(lx)}" y="${num(rowY)}" width="${SWATCH}" height="${SWATCH}" fill="${vendors[vendor]}"/>`);
+			const label = vendorNames[vendor];
+			textNodes.push(textNode(label, lx + SWATCH + 6, rowBaseline, FONT_SIZE, colors.text, "start", used));
+			lx += SWATCH + 6 + measure(label, FONT_SIZE) + 20;
+		}
+	});
+	const legendY3 = legendY + LEGEND_STEP * 2;
+	const legendBaseline3 = legendY3 + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
+	barNodes.push(`<rect x="${num(left)}" y="${num(legendY3)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
+	textNodes.push(textNode("Incomplete", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
 
 	if (hasError) {
 		items.forEach((item, idx) => {
@@ -396,11 +405,12 @@ const renderScatter = (options: {
 	const top = MARGIN;
 	const plotH = 320;
 	const bottom = top + plotH;
-	const width = left + PLOT_W + 64;
+	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Incomplete", FONT_SIZE) + 20 + SWATCH + 6 + measure("Pareto", FONT_SIZE));
+	const width = Math.max(left + PLOT_W + 64, left + legendWidth + MARGIN);
 	const tickBaseline = bottom + GAP + FONT_SIZE * CAP;
 	const xLabelBaseline = tickBaseline + GAP + FONT_SIZE * CAP;
 	const legendY = xLabelBaseline + MARGIN;
-	const height = legendY + SWATCH + 8 + SWATCH + MARGIN;
+	const height = legendY + LEGEND_STEP * 2 + SWATCH + MARGIN;
 
 	const logMin = Math.log(xMin);
 	const logMax = Math.log(xMax);
@@ -516,21 +526,24 @@ const renderScatter = (options: {
 
 	const legendNodes: string[] = [];
 	const legendTextNodes: string[] = [];
-	let lx = left;
-	const legendBaseline = legendY + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
-	for (const vendor of vendorKeys) {
-		legendNodes.push(`<rect x="${num(lx)}" y="${num(legendY)}" width="${SWATCH}" height="${SWATCH}" fill="${vendors[vendor]}"/>`);
-		const label = vendorNames[vendor];
-		legendTextNodes.push(textNode(label, lx + SWATCH + 6, legendBaseline, FONT_SIZE, colors.text, "start", used));
-		lx += SWATCH + 6 + measure(label, FONT_SIZE) + 20;
-	}
-	const legendY2 = legendY + SWATCH + 8;
-	const legendBaseline2 = legendY2 + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
-	legendNodes.push(`<rect x="${num(left)}" y="${num(legendY2)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
-	legendTextNodes.push(textNode("Incomplete", left + SWATCH + 6, legendBaseline2, FONT_SIZE, colors.text, "start", used));
+	vendorRows.forEach((row, r) => {
+		let lx = left;
+		const rowY = legendY + r * LEGEND_STEP;
+		const rowBaseline = rowY + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
+		for (const vendor of row) {
+			legendNodes.push(`<rect x="${num(lx)}" y="${num(rowY)}" width="${SWATCH}" height="${SWATCH}" fill="${vendors[vendor]}"/>`);
+			const label = vendorNames[vendor];
+			legendTextNodes.push(textNode(label, lx + SWATCH + 6, rowBaseline, FONT_SIZE, colors.text, "start", used));
+			lx += SWATCH + 6 + measure(label, FONT_SIZE) + 20;
+		}
+	});
+	const legendY3 = legendY + LEGEND_STEP * 2;
+	const legendBaseline3 = legendY3 + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
+	legendNodes.push(`<rect x="${num(left)}" y="${num(legendY3)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
+	legendTextNodes.push(textNode("Incomplete", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
 	const paretoX = left + SWATCH + 6 + measure("Incomplete", FONT_SIZE) + 20;
-	legendNodes.push(`<path d="M${num(paretoX)} ${num(legendY2 + SWATCH / 2)}H${num(paretoX + SWATCH)}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`);
-	legendTextNodes.push(textNode("Pareto", paretoX + SWATCH + 6, legendBaseline2, FONT_SIZE, colors.text, "start", used));
+	legendNodes.push(`<path d="M${num(paretoX)} ${num(legendY3 + SWATCH / 2)}H${num(paretoX + SWATCH)}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`);
+	legendTextNodes.push(textNode("Pareto", paretoX + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
 
 	const titleX = MARGIN + (FONT_SIZE * CAP) / 2;
 	const yMid = (top + bottom) / 2;
