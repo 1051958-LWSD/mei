@@ -106,7 +106,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 		benchmarks: {
 			atlas: { score: 64.51, margin: 5.78, tokens: null, cost: 338.36 },
 			frontierCode: { score: null, tokens: null, cost: null },
-			frontierSwe: { score: 31.5, margin: null, tokens: null, cost: null },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
 			vibe: { score: 68.51, margin: 4.25, tokens: 42130000, cost: 2.44 },
 		},
 	},
