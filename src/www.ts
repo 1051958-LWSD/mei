@@ -17,6 +17,7 @@ type Row = {
 	readonly tokensScored: number;
 	readonly cost: number;
 	readonly costScored: number;
+	readonly incomplete: boolean;
 	readonly atlas: number | null;
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
@@ -93,6 +94,7 @@ const rows: readonly Row[] = Object.entries(models)
 			error: index.error,
 			frontierCode: data.benchmarks.frontierCode.score,
 			frontierSwe: data.benchmarks.frontierSwe.score,
+			incomplete: index.count < total || tokens.count < usageTotal || spend.count < costTotal,
 			index: index.score,
 			model,
 			scored: index.count,
@@ -189,17 +191,23 @@ function client(data: Payload): void {
 	};
 
 	const vendorOf = new Map(data.rows.map((row) => [row.model, row.vendor] as const));
+	const incompleteOf = new Map(data.rows.map((row) => [row.model, row.incomplete] as const));
 	const boxes = find<HTMLInputElement>("[data-chip]");
+	const incompleteBox = document.querySelector<HTMLInputElement>("[data-incomplete]")!;
 
-	const hidden = (vendor: string): boolean => boxes.some((box) => box.dataset["chip"] === vendor && !box.checked);
+	const hidden = (model: string): boolean =>
+		(!incompleteBox.checked && incompleteOf.get(model) === true) ||
+		boxes.some((box) => box.dataset["chip"] === vendorOf.get(model) && !box.checked);
 
 	const apply = (): void => {
 		const off = new Set(boxes.filter((box) => !box.checked).map((box) => box.dataset["chip"]!));
 		for (const node of find<HTMLElement>("[data-model]")) {
-			node.dataset["state"] = off.has(vendorOf.get(node.dataset["model"]!) ?? "") ? "off" : "on";
+			const model = node.dataset["model"]!;
+			node.dataset["state"] =
+				!incompleteBox.checked && incompleteOf.get(model) === true ? "hide" : off.has(vendorOf.get(model) ?? "") ? "off" : "on";
 		}
 	};
-	for (const box of boxes) {
+	for (const box of [...boxes, incompleteBox]) {
 		box.addEventListener("change", apply);
 	}
 
@@ -208,7 +216,7 @@ function client(data: Payload): void {
 		const ratio = chart.dataset["unit"] === "ratio";
 		const lines = [...chart.querySelectorAll<SVGLineElement>(".guide")];
 		const tag = chart.querySelector<HTMLElement>(".guide-label")!;
-		const track = chart.querySelector<SVGElement>(".track")!;
+		const track = chart.querySelector<HTMLElement>(".axis")!;
 		const move = (percent: number, text: string, shown: boolean): void => {
 			for (const line of lines) {
 				line.setAttribute("x1", `${percent}%`);
@@ -444,7 +452,7 @@ function client(data: Payload): void {
 			let nearest = Number.POSITIVE_INFINITY;
 			for (const dot of dots) {
 				const distance = (dot.x - mx) ** 2 + (dot.y - my) ** 2;
-				if (!hidden(dot.vendor) && distance < nearest) {
+				if (!hidden(dot.model) && distance < nearest) {
 					nearest = distance;
 					near = dot;
 				}
@@ -569,7 +577,7 @@ const columns: readonly {
 	readonly aria?: string;
 	readonly cell: (row: Row) => string;
 }[] = [
-	{ cell: (row) => `<span class="who">${swatch(row.vendor, row.scored < total || row.tokensScored < usageTotal || row.costScored < costTotal)}${esc(row.model)}</span>`, key: "model", label: "Model" },
+	{ cell: (row) => `<span class="who">${swatch(row.vendor, row.incomplete)}${esc(row.model)}</span>`, key: "model", label: "Model" },
 	{ cell: (row) => vendorNames[row.vendor], key: "vendor", label: "Vendor" },
 	{ cell: (row) => row.index.toFixed(2), key: "index", label: "Index" },
 	{ aria: "Error, one standard error", cell: (row) => `${plusMinus}${row.error.toFixed(2)}`, key: "error", label: "Error" },
@@ -624,9 +632,10 @@ const json = JSON.stringify(
 );
 const dataUri = (type: string, text: string): string => `data:${type};charset=utf-8,${encodeURIComponent(`${text}\n`)}`;
 
-const chips = vendorKeys
-	.map((vendor) => `<label class="chip"><input type="checkbox" data-chip="${vendor}" style="--c:var(--v-${vendor})" checked autocomplete="off">${vendorNames[vendor]}</label>`)
-	.join("");
+const chips = [
+	...vendorKeys.map((vendor) => `<label class="chip"><input type="checkbox" data-chip="${vendor}" style="--c:var(--v-${vendor})" checked autocomplete="off">${vendorNames[vendor]}</label>`),
+	`<label class="chip"><span class="check"><input type="checkbox" data-incomplete style="--c:var(--muted)" checked autocomplete="off">${swatchOf("url(#partial-muted)")}</span>Incomplete</label>`,
+].join("");
 
 const patterns = [...vendorKeys, "muted"]
 	.map(
@@ -635,8 +644,7 @@ const patterns = [...vendorKeys, "muted"]
 	)
 	.join("");
 
-const legend = (frontier: boolean): string =>
-	`<p class="legend"><span>${swatchOf("url(#partial-muted)")}Incomplete</span>${frontier ? `<span><i class="legend-line" aria-hidden="true"></i>Pareto</span>` : ""}</p>`;
+const legend = `<p class="legend"><span><i class="legend-line" aria-hidden="true"></i>Pareto</span></p>`;
 
 const best = new Map<Vendor, number>();
 for (const { index, vendor } of rows) {
@@ -705,6 +713,10 @@ button{font:inherit;color:inherit;border-radius:0}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:14px;cursor:pointer}
 .chip input{appearance:none;-webkit-appearance:none;flex:none;width:14px;height:14px;margin:0;border:1px solid var(--c);border-radius:0;background:var(--bg);cursor:pointer}
 .chip input:checked{background:var(--c)}
+.check{position:relative;display:inline-flex;flex:none;width:14px;height:14px}
+.check .sw{position:absolute;inset:0;display:block}
+.check input{position:absolute;inset:0;z-index:1}
+.chip input[data-incomplete]:checked{background:transparent;border-color:transparent}
 .sw{flex:none;display:inline-block;vertical-align:-2px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -736,12 +748,13 @@ h3{margin-top:24px;font-size:14px;color:var(--muted)}
 .hot .dot.on{opacity:1;transform:scale(1.4)}
 .jump .xh{transition:none}
 @media (prefers-reduced-motion:reduce){.scatter *{transition:none!important}}
-@media (forced-colors:active){.chip input{border-color:CanvasText}.chip input:checked{background:CanvasText}}
+@media (forced-colors:active){.chip input{border-color:CanvasText}.chip input:checked{background:CanvasText}.chip input[data-incomplete]:checked{background:transparent;border-color:CanvasText}}
 .scatter svg{display:block}
 .scatter img{display:block;max-width:100%;height:auto}
 .tick{font-size:14px;fill:var(--muted)}
 .lab{font-size:12px;fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 :not(tr)[data-state=off]{opacity:.3}
+[data-state=hide]{display:none}
 .scroll{overflow-x:auto;margin:16px 0 0 -4px}
 table{width:100%;min-width:46rem;border-collapse:collapse;font-size:14px}
 th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--bar)}
@@ -808,8 +821,7 @@ ${css}
 <h1 class="sr">Models Engineering Index ${VERSION}</h1>
 <p class="lede">The ${icon}Models Engineering Index ${VERSION} combines various high-quality evaluations to accurately assess language models&rsquo; engineering performance.</p>
 <p class="lede">Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.</p>
-<div class="controls" role="group" aria-label="Show vendors">${chips}</div>
-${legend(false)}
+<div class="controls" role="group" aria-label="Show models">${chips}</div>
 </header>
 ${section("index", "Index", "Higher is better. Whiskers are one standard error.", indexBars)}
 ${section("tokens", "Tokens", "Tokens used, relative to the typical model at 1" + times + ". Fewer is better.", tokenBars)}
@@ -818,7 +830,7 @@ ${section(
 	"tradeoffs",
 	"Trade-offs",
 	"Fewer tokens or lower cost sits further right, so up and to the right is best.",
-	`${scatterBox("tokens-to-index", "tokens-to-index.svg", "Index against tokens", "Index against relative token usage")}${scatterBox("costs-to-index", "costs-to-index.svg", "Index against cost", "Index against relative cost")}${legend(true)}`,
+	`${scatterBox("tokens-to-index", "tokens-to-index.svg", "Index against tokens", "Index against relative token usage")}${scatterBox("costs-to-index", "costs-to-index.svg", "Index against cost", "Index against relative cost")}${legend}`,
 )}
 ${section("table", "Table", `Sort by any column. A dash means the model was not scored on that benchmark.`, table)}
 <section id="method" aria-labelledby="method-title">
