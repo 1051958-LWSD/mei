@@ -1,4 +1,4 @@
-export type Vendor = "amazon" | "anthropic" | "google" | "meta" | "openai" | "spacexsi" | "thinkingmachines";
+export type Vendor = "amazon" | "anthropic" | "google" | "meta" | "minimax" | "moonshot" | "openai" | "spacexsi" | "thinkingmachines";
 
 export type ModelData = {
 	readonly vendor: Vendor;
@@ -153,6 +153,24 @@ export const models: Readonly<Record<string, ModelData>> = {
 			frontierCode: { score: 22.6, tokens: 95400, cost: 0.58 },
 			frontierSwe: { score: 25.1, margin: 12, tokens: null, cost: 11.84 },
 			vibe: { score: 66.83, margin: 4.14, tokens: 51080000, cost: 1.9 },
+		},
+	},
+	"k3.1-pro": {
+		vendor: "moonshot",
+		benchmarks: {
+			atlas: { score: 61.11, margin: 5.88, tokens: null, cost: 370.68 },
+			frontierCode: { score: 19.9, tokens: 37200, cost: 3.03 },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
+			vibe: { score: 71.46, margin: 4.31, tokens: 28140000, cost: 7.49 },
+		},
+	},
+	"m4": {
+		vendor: "minimax",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: null, tokens: null, cost: null },
+			frontierSwe: { score: 38.8, margin: null, tokens: null, cost: null },
+			vibe: { score: 76.43, margin: 4, tokens: 47870000, cost: 3.22 },
 		},
 	},
 };

@@ -68,6 +68,8 @@ const vendorNames: Readonly<Record<Vendor, string>> = {
 	anthropic: "Anthropic",
 	google: "Google",
 	meta: "Meta",
+	minimax: "MiniMax",
+	moonshot: "Moonshot AI",
 	openai: "OpenAI",
 	spacexsi: "SpaceXSI",
 	thinkingmachines: "Thinking Machines",
