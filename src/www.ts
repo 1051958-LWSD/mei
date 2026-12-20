@@ -4,6 +4,7 @@ import { SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
 import { result, total } from "./index.ts";
 import { cost, costTotal } from "./costs.ts";
+import { pareto } from "./pareto.ts";
 import { colors, hatch, tint, vendors } from "./svg.ts";
 import { usage, usageTotal } from "./tokens.ts";
 
@@ -136,21 +137,11 @@ const scatterOf = (
 		score: row.index,
 		vendor: row.vendor,
 	}));
-	let best = Number.NEGATIVE_INFINITY;
-	const pareto = points
-		.toSorted((a, b) => a.ratio - b.ratio)
-		.filter((point) => {
-			if (point.score > best) {
-				best = point.score;
-				return true;
-			}
-			return false;
-		})
-		.map(({ model }) => model);
+	const front = pareto(points).map(({ model }) => model);
 	return {
 		id,
 		mode,
-		pareto,
+		pareto: front,
 		points,
 		title,
 		xLabel,

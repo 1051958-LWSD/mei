@@ -1,5 +1,6 @@
 import { cost, costTotal } from "./costs.ts";
 import { models, type Vendor } from "./data.ts";
+import { pareto } from "./pareto.ts";
 import { result, total } from "./index.ts";
 import { usage, usageTotal } from "./tokens.ts";
 
@@ -448,23 +449,14 @@ const renderScatter = (options: {
 		y: py(row.index),
 	}));
 
-	let bestScore = Number.NEGATIVE_INFINITY;
-	const frontier = points
-		.toSorted((a, b) => a.ratio - b.ratio)
-		.filter((point) => {
-			if (point.score > bestScore) {
-				bestScore = point.score;
-				return true;
-			}
-			return false;
-		});
-	if (frontier.length > 1) {
+	const hull = pareto(points);
+	if (hull.length > 1) {
 		gridNodes.push(
-			`<path d="M${frontier.map((p) => `${num(p.x)} ${num(p.y)}`).join(" L")}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`,
+			`<path d="M${hull.map((p) => `${num(p.x)} ${num(p.y)}`).join(" L")}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`,
 		);
 	}
 
-	const paretoSet = new Set(frontier.map((p) => p.model));
+	const paretoSet = new Set(hull.map((p) => p.model));
 	const radius = 5;
 	const dotBoxes: Box[] = points.map(({ x, y }) => ({
 		x0: x - radius - 1.5,
