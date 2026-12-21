@@ -12,7 +12,7 @@ type Row = {
 	readonly scored: number;
 	readonly tokens: number;
 	readonly cost: number;
-	readonly incomplete: boolean;
+	readonly uncertain: boolean;
 	readonly atlas: number | null;
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
@@ -49,7 +49,7 @@ const rows = (): readonly Row[] =>
 				error: score.error,
 				frontierCode: data.benchmarks.frontierCode.score,
 				frontierSwe: data.benchmarks.frontierSwe.score,
-				incomplete: score.count < total || tokens.count < usageTotal || spend.count < costTotal,
+				uncertain: score.count * 2 < total || tokens.count * 2 < usageTotal || spend.count * 2 < costTotal,
 				index: score.score,
 				model,
 				programBench: data.benchmarks.programBench.score,
@@ -65,7 +65,7 @@ const table = (list: readonly Row[]): string => {
 	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "FrontierCode", "FrontierSWE", "ProgramBench", "Vibe"];
 	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
 	const body = list.map((row) => [
-		`${esc(row.model)}${row.incomplete ? " \u2020" : ""}`,
+		`${esc(row.model)}${row.uncertain ? " \u2020" : ""}`,
 		vendorNames[row.vendor],
 		row.index.toFixed(2),
 		`${plusMinus}${row.error.toFixed(2)}`,
@@ -118,7 +118,7 @@ export function readme(): string {
 		"",
 		"## Table",
 		"",
-		"A dash means the model was not scored on that benchmark. \u2020 marks incomplete models.",
+		"A dash means the model was not scored on that benchmark. \u2020 marks uncertain models.",
 		"",
 		table(list),
 		"",
@@ -133,7 +133,7 @@ export function readme(): string {
 		"",
 		"- Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.",
 		"- Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.",
-		"- Incomplete models are missing a benchmark. Their position is less certain and not strictly comparable.",
+		"- Uncertain models are scored on under half of the benchmarks for a metric. Their position is less certain and not strictly comparable.",
 		"",
 		"## Credits",
 		"",

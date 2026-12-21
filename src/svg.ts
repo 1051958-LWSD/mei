@@ -62,6 +62,7 @@ const glyphs: Readonly<Record<number, Glyph>> = {
 	82: { d: "M186 314H426C509 314 546 274 546 184L545 119C545 74 553 30 566 0H679V23C644 47 637 73 635 170C634 290 615 326 536 360C618 401 651 450 651 534C651 660 573 729 429 729H93V0H186ZM186 396V647H411C463 647 493 639 516 619C541 598 554 565 554 522C554 435 510 396 411 396Z", w: 722 },
 	83: { d: "M596 515H508Q507 578 471 614Q423 663 326 663Q252 663 208 630Q163 595 163 540Q163 494 196 469Q222 448 283 432L465 383Q541 363 580 317Q621 268 621 200Q621 136 583 80Q515 -23 336 -23Q167 -23 90 81Q50 137 48 232H136Q135 166 174 121Q226 59 342 59Q432 59 476 90Q500 106 515 136Q528 163 528 191Q528 233 496 263Q464 291 394 309L212 356Q70 394 70 528Q70 623 136 682Q204 741 329 741Q488 741 557 647Q596 592 596 528Q596 522 596 515Z", w: 667 },
 	84: { d: "M601 729H10V649H259V0H352V649H601Z", w: 611 },
+	85: { d: "M552 729H645V217Q645 101 560 35Q483 -23 364 -23Q244 -23 168 35Q85 99 85 217V729H178V217Q178 137 231 98Q283 59 364 59Q444 59 497 98Q552 139 552 217Z", w: 722 },
 	88: { d: "M391 374 649 0H534L335 304L135 0H22L280 374L38 729H151L338 443L526 729H637Z", w: 667 },
 	97: { d: "M535 49C526 47 522 47 517 47C488 47 472 62 472 88V396C472 489 404 539 275 539C199 539 136 517 101 478C77 451 67 421 65 369H149C156 433 194 462 272 462C347 462 389 434 389 384V362C389 327 368 312 302 304C184 289 166 285 134 272C73 247 42 200 42 132C42 37 108 -23 214 -23C280 -23 333 0 392 54C398 1 424 -23 478 -23C495 -23 508 -21 535 -14ZM389 165C389 137 381 120 356 97C322 66 281 50 232 50C167 50 129 81 129 134C129 189 166 217 255 230C343 242 361 246 389 259Z", w: 556 },
 	98: { d: "M54 729V0H129V67C169 6 222 -23 295 -23C433 -23 523 90 523 264C523 434 437 539 299 539C227 539 176 512 137 453V729ZM283 461C376 461 436 380 436 255C436 136 374 55 283 55C195 55 137 135 137 258C137 381 195 461 283 461Z", w: 556 },
@@ -244,7 +245,7 @@ const renderBarChart = (options: {
 	const errorRight = hasError
 		? left + PLOT_W + GAP + measure("00.00 ", FONT_SIZE) + Math.max(...items.map((item) => (item.errorText === undefined ? 0 : measure(item.errorText, FONT_SIZE))))
 		: valueRight;
-	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Incomplete", FONT_SIZE));
+	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Uncertain", FONT_SIZE));
 	const width = Math.max(errorRight, left + legendWidth) + MARGIN;
 	const refHeight = referenceOne ? FONT_SIZE * CAP + GAP : 0;
 	const top = MARGIN + refHeight;
@@ -303,7 +304,7 @@ const renderBarChart = (options: {
 	const legendY3 = legendY + LEGEND_STEP * 2;
 	const legendBaseline3 = legendY3 + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
 	barNodes.push(`<rect x="${num(left)}" y="${num(legendY3)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
-	textNodes.push(textNode("Incomplete", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
+	textNodes.push(textNode("Uncertain", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
 
 	if (hasError) {
 		items.forEach((item, idx) => {
@@ -327,7 +328,7 @@ export function index(): string {
 		error: row.error,
 		errorText: `\u00b1${row.error.toFixed(2)}`,
 		model: row.model,
-		partial: row.scored < total,
+		partial: row.scored * 2 < total,
 		tooltip: `${row.model}: ${row.index.toFixed(2)} \u00b1${row.error.toFixed(2)}${row.scored < total ? ` (scored on ${row.scored} of ${total} evaluations)` : ""}`,
 		value: row.index,
 		valueText: row.index.toFixed(2),
@@ -344,7 +345,7 @@ export function tokens(): string {
 	const ceiling = Math.ceil(Math.max(...sorted.map((row) => row.tokens)));
 	const items = sorted.map((row) => ({
 		model: row.model,
-		partial: row.tokensScored < usageTotal,
+		partial: row.tokensScored * 2 < usageTotal,
 		tooltip: `${row.model}: ${row.tokens.toFixed(2)}\u00d7 typical token usage${row.tokensScored < usageTotal ? ` (reported on ${row.tokensScored} of ${usageTotal} benchmarks)` : ""}`,
 		value: row.tokens,
 		valueText: `${row.tokens.toFixed(2)}\u00d7`,
@@ -361,7 +362,7 @@ export function costs(): string {
 	const ceiling = Math.ceil(Math.max(...sorted.map((row) => row.cost)));
 	const items = sorted.map((row) => ({
 		model: row.model,
-		partial: row.costScored < costTotal,
+		partial: row.costScored * 2 < costTotal,
 		tooltip: `${row.model}: ${row.cost.toFixed(2)}\u00d7 typical cost${row.costScored < costTotal ? ` (reported on ${row.costScored} of ${costTotal} benchmarks)` : ""}`,
 		value: row.cost,
 		valueText: `${row.cost.toFixed(2)}\u00d7`,
@@ -411,7 +412,7 @@ const renderScatter = (options: {
 	const top = MARGIN;
 	const plotH = 320;
 	const bottom = top + plotH;
-	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Incomplete", FONT_SIZE) + 20 + SWATCH + 6 + measure("Pareto", FONT_SIZE));
+	const legendWidth = Math.max(...vendorRows.map(vendorRowWidth), SWATCH + 6 + measure("Uncertain", FONT_SIZE) + 20 + SWATCH + 6 + measure("Pareto", FONT_SIZE));
 	const width = Math.max(left + PLOT_W + 64, left + legendWidth + MARGIN);
 	const tickBaseline = bottom + GAP + FONT_SIZE * CAP;
 	const xLabelBaseline = tickBaseline + GAP + FONT_SIZE * CAP;
@@ -439,7 +440,7 @@ const renderScatter = (options: {
 
 	const points = rows.map((row) => ({
 		error: row.error,
-		incomplete: row.scored < total || partialRatio(row),
+		uncertain: row.scored * 2 < total || partialRatio(row),
 		model: row.model,
 		ratio: ratio(row),
 		score: row.index,
@@ -515,7 +516,7 @@ const renderScatter = (options: {
 
 	const labelNodes = rows.map((row) => labelMap.get(row.model)!);
 	const dotNodes = points.map((dot) => {
-		const fill = dot.incomplete ? `url(#partial-${esc(dot.model)})` : vendors[dot.vendor];
+		const fill = dot.uncertain ? `url(#partial-${esc(dot.model)})` : vendors[dot.vendor];
 		const row = rows.find((r) => r.model === dot.model)!;
 		const tip = `${dot.model}: ${ratioTooltip(row)}, index ${dot.score.toFixed(2)} \u00b1${dot.error.toFixed(2)}${dot.scored < total ? ` (${dot.scored} of ${total} evaluations)` : ""}`;
 		return `<g><title>${esc(tip)}</title><circle cx="${num(dot.x)}" cy="${num(dot.y)}" r="${radius}" fill="${fill}" stroke="${colors.halo}" stroke-width="1.5"/></g>`;
@@ -537,8 +538,8 @@ const renderScatter = (options: {
 	const legendY3 = legendY + LEGEND_STEP * 2;
 	const legendBaseline3 = legendY3 + SWATCH / 2 + (FONT_SIZE * CAP) / 2;
 	legendNodes.push(`<rect x="${num(left)}" y="${num(legendY3)}" width="${SWATCH}" height="${SWATCH}" fill="url(#partial-legend)"/>`);
-	legendTextNodes.push(textNode("Incomplete", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
-	const paretoX = left + SWATCH + 6 + measure("Incomplete", FONT_SIZE) + 20;
+	legendTextNodes.push(textNode("Uncertain", left + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
+	const paretoX = left + SWATCH + 6 + measure("Uncertain", FONT_SIZE) + 20;
 	legendNodes.push(`<path d="M${num(paretoX)} ${num(legendY3 + SWATCH / 2)}H${num(paretoX + SWATCH)}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`);
 	legendTextNodes.push(textNode("Pareto", paretoX + SWATCH + 6, legendBaseline3, FONT_SIZE, colors.text, "start", used));
 
@@ -569,9 +570,9 @@ const renderScatter = (options: {
 	axisNodes.push(textNode(xLabel, left + PLOT_W / 2, xLabelBaseline, FONT_SIZE, colors.muted, "middle", used));
 
 	const desc = rows
-		.map((row) => `${row.model}: ${ratio(row).toFixed(2)}\u00d7 ${unitLabel}, index ${row.index.toFixed(2)}${row.scored < total || partialRatio(row) ? " (incomplete)" : ""}`)
+		.map((row) => `${row.model}: ${ratio(row).toFixed(2)}\u00d7 ${unitLabel}, index ${row.index.toFixed(2)}${row.scored * 2 < total || partialRatio(row) ? " (uncertain)" : ""}`)
 		.join(", ");
-	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored < total || partialRatio(row), vendor: row.vendor })));
+	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored * 2 < total || partialRatio(row), vendor: row.vendor })));
 	const vw = num(width);
 	const vh = num(height);
 	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${gridNodes.join("")}${labelNodes.join("")}${dotNodes.join("")}${legendNodes.join("")}${axisNodes.join("")}${legendTextNodes.join("")}</svg>`;
@@ -580,7 +581,7 @@ const renderScatter = (options: {
 export function tokensToIndex(): string {
 	return renderScatter({
 		mode: "log",
-		partialRatio: (row) => row.tokensScored < usageTotal,
+		partialRatio: (row) => row.tokensScored * 2 < usageTotal,
 		ratio: (row) => row.tokens,
 		ratioTooltip: (row) => `${row.tokens.toFixed(2)}\u00d7 typical token usage${row.tokensScored < usageTotal ? ` (${row.tokensScored} of ${usageTotal} benchmarks)` : ""}`,
 		title: "Tokens to index",
@@ -592,7 +593,7 @@ export function tokensToIndex(): string {
 export function costsToIndex(): string {
 	return renderScatter({
 		mode: "sqrt",
-		partialRatio: (row) => row.costScored < costTotal,
+		partialRatio: (row) => row.costScored * 2 < costTotal,
 		ratio: (row) => row.cost,
 		ratioTooltip: (row) => `${row.cost.toFixed(2)}\u00d7 typical cost${row.costScored < costTotal ? ` (${row.costScored} of ${costTotal} benchmarks)` : ""}`,
 		title: "Costs to index",

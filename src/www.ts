@@ -18,7 +18,7 @@ type Row = {
 	readonly tokensScored: number;
 	readonly cost: number;
 	readonly costScored: number;
-	readonly incomplete: boolean;
+	readonly uncertain: boolean;
 	readonly atlas: number | null;
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
@@ -41,7 +41,7 @@ type Scatter = {
 		readonly vendor: Vendor;
 		readonly score: number;
 		readonly ratio: number;
-		readonly incomplete: boolean;
+		readonly uncertain: boolean;
 	}[];
 	readonly pareto: readonly string[];
 };
@@ -96,7 +96,7 @@ const rows: readonly Row[] = Object.entries(models)
 			error: index.error,
 			frontierCode: data.benchmarks.frontierCode.score,
 			frontierSwe: data.benchmarks.frontierSwe.score,
-			incomplete: index.count < total || tokens.count < usageTotal || spend.count < costTotal,
+			uncertain: index.count * 2 < total || tokens.count * 2 < usageTotal || spend.count * 2 < costTotal,
 			index: index.score,
 			model,
 			programBench: data.benchmarks.programBench.score,
@@ -115,7 +115,7 @@ const scatterOf = (
 	xLabel: string,
 	mode: "log" | "sqrt",
 	ratio: (row: Row) => number,
-	incomplete: (row: Row) => boolean,
+	uncertain: (row: Row) => boolean,
 ): Scatter => {
 	const ratios = rows.map(ratio);
 	const maxRatio = Math.max(...ratios);
@@ -133,7 +133,7 @@ const scatterOf = (
 				];
 	const yMax = Math.ceil(Math.max(...rows.map((row) => row.index)) / step) * step;
 	const points = rows.map((row) => ({
-		incomplete: incomplete(row),
+		uncertain: uncertain(row),
 		model: row.model,
 		ratio: ratio(row),
 		score: row.index,
@@ -156,8 +156,8 @@ const scatterOf = (
 };
 
 const scatters: readonly Scatter[] = [
-	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scored < total || row.tokensScored < usageTotal),
-	scatterOf("costs-to-index", "Index against cost", "Relative cost", "sqrt", (row) => row.cost, (row) => row.scored < total || row.costScored < costTotal),
+	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scored * 2 < total || row.tokensScored * 2 < usageTotal),
+	scatterOf("costs-to-index", "Index against cost", "Relative cost", "sqrt", (row) => row.cost, (row) => row.scored * 2 < total || row.costScored * 2 < costTotal),
 ];
 
 const payload: Payload = {
@@ -184,12 +184,12 @@ function client(data: Payload): void {
 	};
 
 	const vendorOf = new Map(data.rows.map((row) => [row.model, row.vendor] as const));
-	const incompleteOf = new Map(data.rows.map((row) => [row.model, row.incomplete] as const));
+	const uncertainOf = new Map(data.rows.map((row) => [row.model, row.uncertain] as const));
 	const boxes = find<HTMLInputElement>("[data-chip]");
-	const incompleteBox = document.querySelector<HTMLInputElement>("[data-incomplete]")!;
+	const uncertainBox = document.querySelector<HTMLInputElement>("[data-uncertain]")!;
 
 	const hidden = (model: string): boolean =>
-		(!incompleteBox.checked && incompleteOf.get(model) === true) ||
+		(!uncertainBox.checked && uncertainOf.get(model) === true) ||
 		boxes.some((box) => box.dataset["chip"] === vendorOf.get(model) && !box.checked);
 
 	const apply = (): void => {
@@ -197,10 +197,10 @@ function client(data: Payload): void {
 		for (const node of find<HTMLElement>("[data-model]")) {
 			const model = node.dataset["model"]!;
 			node.dataset["state"] =
-				!incompleteBox.checked && incompleteOf.get(model) === true ? "hide" : off.has(vendorOf.get(model) ?? "") ? "off" : "on";
+				!uncertainBox.checked && uncertainOf.get(model) === true ? "hide" : off.has(vendorOf.get(model) ?? "") ? "off" : "on";
 		}
 	};
-	for (const box of [...boxes, incompleteBox]) {
+	for (const box of [...boxes, uncertainBox]) {
 		box.addEventListener("change", apply);
 	}
 
@@ -409,7 +409,7 @@ function client(data: Payload): void {
 				cx: dot.x,
 				cy: dot.y,
 				r: radius,
-				style: `fill:${dot.incomplete ? `url(#partial-${dot.vendor})` : `var(--v-${dot.vendor})`};stroke:var(--bg)`,
+				style: `fill:${dot.uncertain ? `url(#partial-${dot.vendor})` : `var(--v-${dot.vendor})`};stroke:var(--bg)`,
 				"stroke-width": 1.5,
 				"data-model": dot.model,
 			});
@@ -540,21 +540,21 @@ const bars = (items: readonly Bar[], ceiling: number, unit: "index" | "ratio", n
 
 const indexCeiling = Math.ceil(Math.max(...rows.map((row) => row.index + row.error)) / step) * step;
 const indexBars = bars(
-	rows.map((row) => ({ error: row.error, model: row.model, note: String(row.scored), partial: row.scored < total, value: row.index, vendor: row.vendor })),
+	rows.map((row) => ({ error: row.error, model: row.model, note: String(row.scored), partial: row.scored * 2 < total, value: row.index, vendor: row.vendor })),
 	indexCeiling,
 	"index",
 	total,
 );
 const tokenRows = rows.toSorted((a, b) => a.tokens - b.tokens);
 const tokenBars = bars(
-	tokenRows.map((row) => ({ model: row.model, note: String(row.tokensScored), partial: row.tokensScored < usageTotal, value: row.tokens, vendor: row.vendor })),
+	tokenRows.map((row) => ({ model: row.model, note: String(row.tokensScored), partial: row.tokensScored * 2 < usageTotal, value: row.tokens, vendor: row.vendor })),
 	Math.ceil(Math.max(...rows.map((row) => row.tokens))),
 	"ratio",
 	usageTotal,
 );
 const costRows = rows.toSorted((a, b) => a.cost - b.cost);
 const costBars = bars(
-	costRows.map((row) => ({ model: row.model, note: String(row.costScored), partial: row.costScored < costTotal, value: row.cost, vendor: row.vendor })),
+	costRows.map((row) => ({ model: row.model, note: String(row.costScored), partial: row.costScored * 2 < costTotal, value: row.cost, vendor: row.vendor })),
 	Math.ceil(Math.max(...rows.map((row) => row.cost))),
 	"ratio",
 	costTotal,
@@ -570,7 +570,7 @@ const columns: readonly {
 	readonly aria?: string;
 	readonly cell: (row: Row) => string;
 }[] = [
-	{ cell: (row) => `<span class="who">${swatch(row.vendor, row.incomplete)}${esc(row.model)}</span>`, key: "model", label: "Model" },
+	{ cell: (row) => `<span class="who">${swatch(row.vendor, row.uncertain)}${esc(row.model)}</span>`, key: "model", label: "Model" },
 	{ cell: (row) => vendorNames[row.vendor], key: "vendor", label: "Vendor" },
 	{ cell: (row) => row.index.toFixed(2), key: "index", label: "Index" },
 	{ aria: "Error, one standard error", cell: (row) => `${plusMinus}${row.error.toFixed(2)}`, key: "error", label: "Error" },
@@ -628,7 +628,7 @@ const dataUri = (type: string, text: string): string => `data:${type};charset=ut
 
 const chips = [
 	...vendorKeys.map((vendor) => `<label class="chip"><input type="checkbox" data-chip="${vendor}" style="--c:var(--v-${vendor})" checked autocomplete="off">${vendorNames[vendor]}</label>`),
-	`<label class="chip"><span class="check"><input type="checkbox" data-incomplete style="--c:var(--muted)" checked autocomplete="off">${swatchOf("url(#partial-muted)")}</span>Incomplete</label>`,
+	`<label class="chip"><span class="check"><input type="checkbox" data-uncertain style="--c:var(--muted)" checked autocomplete="off">${swatchOf("url(#partial-muted)")}</span>Uncertain</label>`,
 ].join("");
 
 const patterns = [...vendorKeys, "muted"]
@@ -710,7 +710,7 @@ button{font:inherit;color:inherit;border-radius:0}
 .check{position:relative;display:inline-flex;flex:none;width:14px;height:14px}
 .check .sw{position:absolute;inset:0;display:block}
 .check input{position:absolute;inset:0;z-index:1}
-.chip input[data-incomplete]:checked{background:transparent;border-color:transparent}
+.chip input[data-uncertain]:checked{background:transparent;border-color:transparent}
 .sw{flex:none;display:inline-block;vertical-align:-2px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -742,7 +742,7 @@ h3{margin-top:24px;font-size:14px;color:var(--muted)}
 .hot .dot.on{opacity:1;transform:scale(1.4)}
 .jump .xh{transition:none}
 @media (prefers-reduced-motion:reduce){.scatter *{transition:none!important}}
-@media (forced-colors:active){.chip input{border-color:CanvasText}.chip input:checked{background:CanvasText}.chip input[data-incomplete]:checked{background:transparent;border-color:CanvasText}}
+@media (forced-colors:active){.chip input{border-color:CanvasText}.chip input:checked{background:CanvasText}.chip input[data-uncertain]:checked{background:transparent;border-color:CanvasText}}
 .scatter svg{display:block}
 .scatter img{display:block;max-width:100%;height:auto}
 .tick{font-size:14px;fill:var(--muted)}
@@ -839,7 +839,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <ul class="prose">
 <li>Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.</li>
 <li>Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.</li>
-<li>Incomplete models, drawn hatched, are missing a benchmark. Their position is less certain and not strictly comparable.</li>
+<li>Uncertain models, drawn hatched, are scored on under half of the benchmarks for a metric. Their position is less certain and not strictly comparable.</li>
 </ul>
 </section>
 <section id="export" aria-labelledby="export-title">
