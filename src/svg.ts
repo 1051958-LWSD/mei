@@ -477,31 +477,35 @@ const renderScatter = (options: {
 		.toSorted((a, b) => Number(paretoSet.has(b.dot.model)) - Number(paretoSet.has(a.dot.model)) || b.dot.score - a.dot.score);
 
 	const labelMap = new Map<string, string>();
+	const leaderNodes: string[] = [];
 	for (const { dot, position } of order) {
 		const mid = dot.y + (SMALL_SIZE * CAP) / 2;
 		const above = dot.y - radius - 2 - SMALL_SIZE * DESC;
 		const below = dot.y + radius + 2 + SMALL_SIZE * CAP;
-		const candidates: { readonly anchor: "start" | "middle" | "end"; readonly x: number; readonly y: number }[] = [
-			{ anchor: "start", x: dot.x + radius + 2.5, y: mid },
-			{ anchor: "end", x: dot.x - radius - 2.5, y: mid },
-			{ anchor: "middle", x: dot.x, y: above },
-			{ anchor: "middle", x: dot.x, y: below },
-			{ anchor: "start", x: dot.x + radius + 2, y: above },
-			{ anchor: "start", x: dot.x + radius + 2, y: below },
-			{ anchor: "end", x: dot.x - radius - 2, y: above },
-			{ anchor: "end", x: dot.x - radius - 2, y: below },
+		const candidates: { readonly anchor: "start" | "middle" | "end"; readonly displaced: boolean; readonly x: number; readonly y: number }[] = [
+			{ anchor: "start", displaced: false, x: dot.x + radius + 2.5, y: mid },
+			{ anchor: "end", displaced: false, x: dot.x - radius - 2.5, y: mid },
+			{ anchor: "middle", displaced: false, x: dot.x, y: above },
+			{ anchor: "middle", displaced: false, x: dot.x, y: below },
+			{ anchor: "start", displaced: false, x: dot.x + radius + 2, y: above },
+			{ anchor: "start", displaced: false, x: dot.x + radius + 2, y: below },
+			{ anchor: "end", displaced: false, x: dot.x - radius - 2, y: above },
+			{ anchor: "end", displaced: false, x: dot.x - radius - 2, y: below },
 		];
-		for (const extra of [8, 16, 24]) {
+		for (const extra of [10, 18, 26, 34, 42]) {
 			candidates.push(
-				{ anchor: "middle", x: dot.x, y: above - extra },
-				{ anchor: "middle", x: dot.x, y: below + extra },
-				{ anchor: "start", x: dot.x + radius + 2, y: above - extra },
-				{ anchor: "start", x: dot.x + radius + 2, y: below + extra },
-				{ anchor: "end", x: dot.x - radius - 2, y: above - extra },
-				{ anchor: "end", x: dot.x - radius - 2, y: below + extra },
+				{ anchor: "start", displaced: true, x: dot.x + radius + 2.5 + extra, y: mid },
+				{ anchor: "end", displaced: true, x: dot.x - radius - 2.5 - extra, y: mid },
+				{ anchor: "middle", displaced: true, x: dot.x, y: above - extra },
+				{ anchor: "middle", displaced: true, x: dot.x, y: below + extra },
+				{ anchor: "start", displaced: true, x: dot.x + radius + 2, y: above - extra },
+				{ anchor: "start", displaced: true, x: dot.x + radius + 2, y: below + extra },
+				{ anchor: "end", displaced: true, x: dot.x - radius - 2, y: above - extra },
+				{ anchor: "end", displaced: true, x: dot.x - radius - 2, y: below + extra },
 			);
 		}
 		let chosen = candidates[0]!;
+		let chosenBox = boxOf(chosen.anchor, dot.model, chosen.x, chosen.y);
 		let bestPenalty = Number.POSITIVE_INFINITY;
 		for (const option of candidates) {
 			const box = boxOf(option.anchor, dot.model, option.x, option.y);
@@ -509,16 +513,25 @@ const renderScatter = (options: {
 			const onDots = dotBoxes.reduce((sum, other, idx) => (idx === position ? sum : sum + overlap(box, other)), 0);
 			const padded: Box = { x0: box.x0 - 2, x1: box.x1 + 2, y0: box.y0 - 1, y1: box.y1 + 1 };
 			const onLabels = placed.reduce((sum, other) => sum + overlap(padded, other), 0);
-			const penalty = (outside ? 100000 : 0) + onDots * 1000 + onLabels * 100;
+			const lx = Math.max(box.x0, Math.min(dot.x, box.x1));
+			const ly = Math.max(box.y0, Math.min(dot.y, box.y1));
+			const dist = option.displaced ? Math.hypot(lx - dot.x, ly - dot.y) : 0;
+			const penalty = (outside ? 100000 : 0) + onDots * 1000 + onLabels * 100 + dist * 0.5;
 			if (penalty < bestPenalty) {
 				chosen = option;
+				chosenBox = box;
 				bestPenalty = penalty;
 			}
 			if (penalty === 0) {
 				break;
 			}
 		}
-		placed.push(boxOf(chosen.anchor, dot.model, chosen.x, chosen.y));
+		placed.push(chosenBox);
+		if (chosen.displaced) {
+			const lx = Math.max(chosenBox.x0, Math.min(dot.x, chosenBox.x1));
+			const ly = Math.max(chosenBox.y0, Math.min(dot.y, chosenBox.y1));
+			leaderNodes.push(`<line x1="${num(dot.x)}" y1="${num(dot.y)}" x2="${num(lx)}" y2="${num(ly)}" stroke="${colors.pareto}" stroke-width="0.9"/>`);
+		}
 		labelMap.set(dot.model, textNode(dot.model, chosen.x, chosen.y, SMALL_SIZE, colors.text, chosen.anchor, used));
 	}
 
@@ -583,7 +596,7 @@ const renderScatter = (options: {
 	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored * 2 < total || partialRatio(row), vendor: row.vendor })));
 	const vw = num(width);
 	const vh = num(height);
-	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${gridNodes.join("")}${labelNodes.join("")}${dotNodes.join("")}${legendNodes.join("")}${axisNodes.join("")}${legendTextNodes.join("")}</svg>`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${gridNodes.join("")}${leaderNodes.join("")}${labelNodes.join("")}${dotNodes.join("")}${legendNodes.join("")}${axisNodes.join("")}${legendTextNodes.join("")}</svg>`;
 };
 
 export function tokensToIndex(): string {
