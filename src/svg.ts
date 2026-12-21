@@ -315,7 +315,7 @@ const renderBarChart = (options: {
 		});
 	}
 
-	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored < total, vendor: row.vendor })));
+	const patterns = partialPatterns(items.map((item) => ({ model: item.model, partial: item.partial, vendor: item.vendor })));
 	const vw = num(width);
 	const vh = num(height);
 	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${barNodes.join("")}${textNodes.join("")}</svg>`;
@@ -571,7 +571,7 @@ const renderScatter = (options: {
 	const desc = rows
 		.map((row) => `${row.model}: ${ratio(row).toFixed(2)}\u00d7 ${unitLabel}, index ${row.index.toFixed(2)}${row.scored < total || partialRatio(row) ? " (incomplete)" : ""}`)
 		.join(", ");
-	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored < total, vendor: row.vendor })));
+	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored < total || partialRatio(row), vendor: row.vendor })));
 	const vw = num(width);
 	const vh = num(height);
 	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${gridNodes.join("")}${labelNodes.join("")}${dotNodes.join("")}${legendNodes.join("")}${axisNodes.join("")}${legendTextNodes.join("")}</svg>`;
