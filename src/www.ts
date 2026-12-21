@@ -22,6 +22,7 @@ type Row = {
 	readonly atlas: number | null;
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
+	readonly programBench: number | null;
 	readonly vibe: number | null;
 };
 
@@ -98,6 +99,7 @@ const rows: readonly Row[] = Object.entries(models)
 			incomplete: index.count < total || tokens.count < usageTotal || spend.count < costTotal,
 			index: index.score,
 			model,
+			programBench: data.benchmarks.programBench.score,
 			scored: index.count,
 			tokens: tokens.ratio,
 			tokensScored: tokens.count,
@@ -578,6 +580,7 @@ const columns: readonly {
 	{ cell: (row) => (row.atlas === null ? dash : row.atlas.toFixed(2)), key: "atlas", label: "Atlas" },
 	{ cell: (row) => (row.frontierCode === null ? dash : row.frontierCode.toFixed(1)), key: "frontierCode", label: "FrontierCode" },
 	{ cell: (row) => (row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1)), key: "frontierSwe", label: "FrontierSWE" },
+	{ cell: (row) => (row.programBench === null ? dash : row.programBench.toFixed(2)), key: "programBench", label: "ProgramBench" },
 	{ cell: (row) => (row.vibe === null ? dash : row.vibe.toFixed(2)), key: "vibe", label: "Vibe" },
 ];
 
@@ -603,8 +606,8 @@ const csvCell = (value: string | number | null): string => {
 	return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 const csv = [
-	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "frontiercode", "frontierswe", "vibe"],
-	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.frontierCode, row.frontierSwe, row.vibe]),
+	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "frontiercode", "frontierswe", "programbench", "vibe"],
+	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.frontierCode, row.frontierSwe, row.programBench, row.vibe]),
 ]
 	.map((line) => line.map(csvCell).join(","))
 	.join("\n");
@@ -829,7 +832,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <ol class="prose method" role="list">
 <li>Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.</li>
 <li>The index is the mean of a model&rsquo;s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.</li>
-<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. FrontierCode&rsquo;s comes from a binomial on its task count. FrontierSWE&rsquo;s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. Vibe&rsquo;s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
+<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. FrontierCode&rsquo;s comes from a binomial on its task count. FrontierSWE&rsquo;s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench&rsquo;s and Vibe&rsquo;s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
 <li>Tokens and cost are compared on a log scale. For each benchmark, take the log of a model&rsquo;s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.</li>
 </ol>
 <h2>Caveats</h2>
@@ -857,6 +860,8 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <dd><a href="https://www.frontierswe.com/" rel="noreferrer">Proximal</a></dd>
 <dt>SWE Atlas</dt>
 <dd><a href="https://scale.com/" rel="noreferrer">Scale</a></dd>
+<dt>ProgramBench</dt>
+<dd><a href="https://www.vals.ai/benchmarks/programbench" rel="noreferrer">Vals AI</a></dd>
 <dt>Vibe Code Bench</dt>
 <dd><a href="https://www.vals.ai/home" rel="noreferrer">Vals AI</a></dd>
 </dl>
@@ -865,6 +870,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>2.4 adds ProgramBench from Vals AI as a fifth benchmark, with its tokens and cost included in the usage and cost comparisons, and resets the bases. Models not yet scored on it are now marked incomplete.</li>
 <li>2.3 resets the bases.</li>
 <li>Opus and Sonnet 5.6 from Anthropic have been added.</li>
 <li>2.2 adds SWE Atlas's costs and resets the bases.</li>

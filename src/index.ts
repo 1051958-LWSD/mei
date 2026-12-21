@@ -7,9 +7,9 @@ export type IndexResult = {
 	readonly count: number;
 };
 
-type BenchmarkKey = "atlas" | "frontierCode" | "frontierSwe" | "vibe";
+type BenchmarkKey = "atlas" | "frontierCode" | "frontierSwe" | "programBench" | "vibe";
 
-const benchmarks: readonly BenchmarkKey[] = ["atlas", "frontierCode", "frontierSwe", "vibe"];
+const benchmarks: readonly BenchmarkKey[] = ["atlas", "frontierCode", "frontierSwe", "programBench", "vibe"];
 
 export const total = benchmarks.length;
 
@@ -34,6 +34,9 @@ const standardError = (model: string, key: BenchmarkKey): number | null => {
 		}
 		const p = entry.score / 100;
 		return 100 * Math.sqrt((p * (1 - p)) / FRONTIER_SWE_TASKS);
+	}
+	if (key === "programBench") {
+		return models[model]!.benchmarks.programBench.margin!;
 	}
 	return models[model]!.benchmarks.vibe.margin!;
 };
