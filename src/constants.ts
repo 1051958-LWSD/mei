@@ -3,14 +3,14 @@ export const SCALE_SPREAD = 12.5;
 export const ATLAS_Z = 1.96;
 export const FRONTIER_TASKS = 132;
 export const FRONTIER_SWE_TASKS = 34;
-export const VERSION = "2.2";
+export const VERSION = "2.3";
 
 export const BENCHMARK_STATS = {
-	atlas: { mean: 65.04615384615384, std: 8.295020321263689 },
-	frontierCode: { mean: 38.266666666666666, std: 9.006324938002676 },
-	frontierSwe: { mean: 51.79, std: 13.638507982913675 },
-	vibe: { mean: 74.968, std: 6.481963899930328 },
+	atlas: { mean: 63.29769230769231, std: 7.420836728528616 },
+	frontierCode: { mean: 37.27857142857143, std: 11.983749626141263 },
+	frontierSwe: { mean: 45.760000000000005, std: 14.713612744666078 },
+	vibe: { mean: 74.64611111111111, std: 6.503054102060123 },
 } as const;
-export const INDEX_STATS = { mean: -0.05953176152945933, std: 0.9372884217896292 } as const;
-export const TOKENS_LOG_MEANS = { frontierCode: 11.519363719663033, vibe: 17.02985011778353 } as const;
-export const COST_LOG_MEANS = { atlas: 5.872469554569987, frontierCode: 1.227923936062963, frontierSwe: 4.477250976531775, vibe: 1.5670823398692266 } as const;
+export const INDEX_STATS = { mean: 0.022940098880118564, std: 0.924727824948257 } as const;
+export const TOKENS_LOG_MEANS = { frontierCode: 11.212731556150302, vibe: 16.79320222193344 } as const;
+export const COST_LOG_MEANS = { atlas: 5.620218466767131, frontierCode: 0.8120896886876219, frontierSwe: 4.183546704058334, vibe: 1.3283273955186525 } as const;

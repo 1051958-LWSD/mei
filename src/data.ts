@@ -38,15 +38,6 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 83.52, margin: 3.25, tokens: 34710000, cost: 22.13 },
 		},
 	},
-	"opus-5.5": {
-		vendor: "anthropic",
-		benchmarks: {
-			atlas: { score: 77.45, margin: 5.05, tokens: null, cost: 1298.86 },
-			frontierCode: { score: 47.3, tokens: 201900, cost: 12.82 },
-			frontierSwe: { score: 62.3, margin: 9.8, tokens: null, cost: 98.87 },
-			vibe: { score: 78.49, margin: 3.33, tokens: 112330000, cost: 35.77 },
-		},
-	},
 	"neon-4": {
 		vendor: "google",
 		benchmarks: {
@@ -54,15 +45,6 @@ export const models: Readonly<Record<string, ModelData>> = {
 			frontierCode: { score: 46.2, tokens: 85600, cost: 4.38 },
 			frontierSwe: { score: 62.4, margin: 8.4, tokens: null, cost: 96.13 },
 			vibe: { score: 80.23, margin: 3.25, tokens: 18460000, cost: 6.76 },
-		},
-	},
-	"sonnet-5.5": {
-		vendor: "anthropic",
-		benchmarks: {
-			atlas: { score: 68.28, margin: 5.64, tokens: null, cost: 992.45 },
-			frontierCode: { score: 42.2, tokens: 514700, cost: 19.94 },
-			frontierSwe: { score: 61.9, margin: 10.4, tokens: null, cost: 110.45 },
-			vibe: { score: 80.88, margin: 3.27, tokens: 116970000, cost: 19.73 },
 		},
 	},
 	"carbon-4": {

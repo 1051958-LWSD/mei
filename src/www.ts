@@ -865,7 +865,8 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
-<li>Opus and Sonnet 5.6 from Anthropic have been added. Opus and Sonnet 5.5 will be removed shortly.</li>
+<li>2.3 resets the bases.</li>
+<li>Opus and Sonnet 5.6 from Anthropic have been added.</li>
 <li>2.2 adds SWE Atlas's costs and resets the bases.</li>
 <li>Gemini Helium from Google has been added.</li>
 <li>GPT-6.3 Astra from OpenAI has been added.</li>
