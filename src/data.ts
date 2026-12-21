@@ -11,6 +11,24 @@ export type ModelData = {
 };
 
 export const models: Readonly<Record<string, ModelData>> = {
+	"opus-5.6": {
+		vendor: "anthropic",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: 57.6, tokens: 60500, cost: 3.12 },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
+			vibe: { score: 80.47, margin: 3.67, tokens: 4230000, cost: 5.53 },
+		},
+	},
+	"sonnet-5.6": {
+		vendor: "anthropic",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: 52.1, tokens: 67000, cost: 1.61 },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
+			vibe: { score: 83.29, margin: 2.8, tokens: 9830000, cost: 4.17 },
+		},
+	},
 	"fable-5.2": {
 		vendor: "anthropic",
 		benchmarks: {
