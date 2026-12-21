@@ -1,4 +1,4 @@
-The Models Engineering Index 2.3 combines various high-quality evaluations to accurately assess language models’ engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.
+The Models Engineering Index 2.4 combines various high-quality evaluations to accurately assess language models’ engineering performance. Rather than simply passing tests or brute-forcing problems, the included evaluations measure the maintainability and quality of output for a more meaningful score.
 
 ## Index
 
@@ -30,32 +30,32 @@ Fewer tokens or lower cost sits further right, so up and to the right is best.
 
 A dash means the model was not scored on that benchmark. † marks incomplete models.
 
-| Model | Vendor | Index | Error | Scored | Tokens | Cost | Atlas | FrontierCode | FrontierSWE | Vibe |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| fable-5.2 | Anthropic | 51.35 | ±3.08 | 4/4 | 1.93× | 6.59× | 80.55 | 50.2 | 69.9 | 83.52 |
-| opus-5.6 † | Anthropic | 47.20 | ±4.52 | 2/4 | 0.42× | 1.42× | – | 57.6 | – | 80.47 |
-| sonnet-5.6 † | Anthropic | 47.03 | ±3.81 | 2/4 | 0.67× | 0.89× | – | 52.1 | – | 83.29 |
-| astra-6.3 † | OpenAI | 44.53 | ±3.65 | 2/4 | 0.75× | 2.93× | – | 44.1 | – | 85.22 |
-| neon-4 | Google | 42.90 | ±3.11 | 4/4 | 1.04× | 2.07× | 72.01 | 46.2 | 62.4 | 80.23 |
-| carbon-4 | Google | 39.03 | ±2.84 | 4/4 | 1.22× | 2.00× | 71.45 | 42.6 | 61.2 | 75.77 |
-| sol-6.2 † | OpenAI | 33.78 | ±3.52 | 3/4 | 0.60× | 0.70× | 60.48 | 43.8 | – | 79.48 |
-| helium † | Google | 32.64 | ±4.09 | 3/4 | 0.53× | 0.59× | – | 37.0 | 55.2 | 74.88 |
-| m4 † | MiniMax | 28.35 | ±5.66 | 2/4 | 2.44× | 0.85× | – | – | 38.8 | 76.43 |
-| haiku-5.5 | Anthropic | 26.13 | ±3.27 | 4/4 | 3.61× | 0.51× | 59.43 | 28.9 | 43.8 | 76.59 |
-| terra-6.1 † | OpenAI | 25.49 | ±5.09 | 2/4 | 2.51× | 1.01× | 57.69 | – | – | 75.52 |
-| ergo-1.0 † | Amazon | 21.81 | ±4.22 | 3/4 | 2.14× | 0.89× | 64.51 | – | 31.5 | 68.51 |
-| wonder-1.0 | Meta | 21.81 | ±3.60 | 4/4 | 0.28× | 1.31× | 64.83 | 25.3 | 40.2 | 67.09 |
-| 4.7 | SpaceXSI | 20.16 | ±4.14 | 4/4 | 1.09× | 4.17× | 62.13 | 28.9 | 29.5 | 69.07 |
-| k3.1-pro † | Moonshot AI | 19.62 | ±3.73 | 3/4 | 0.85× | 1.53× | 61.11 | 19.9 | – | 71.46 |
-| small-2 | Thinking Machines | 16.10 | ±3.89 | 4/4 | 1.83× | 0.32× | 61.89 | 22.6 | 25.1 | 66.83 |
-| ember-1.0 † | Meta | 11.93 | ±5.14 | 2/4 | 0.27× | 0.03× | 55.99 | – | – | 63.96 |
-| luna-6 † | OpenAI | 10.15 | ±3.96 | 3/4 | 1.87× | 0.12× | 50.80 | 22.7 | – | 65.31 |
+| Model | Vendor | Index | Error | Scored | Tokens | Cost | Atlas | FrontierCode | FrontierSWE | ProgramBench | Vibe |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fable-5.2 | Anthropic | 50.80 | ±2.66 | 5/5 | 1.83× | 6.05× | 80.55 | 50.2 | 69.9 | 19.00 | 83.52 |
+| opus-5.6 † | Anthropic | 48.56 | ±3.43 | 3/5 | 0.64× | 1.81× | – | 57.6 | – | 22.00 | 80.47 |
+| sonnet-5.6 † | Anthropic | 45.90 | ±2.93 | 3/5 | 1.07× | 1.17× | – | 52.1 | – | 17.00 | 83.29 |
+| astra-6.3 † | OpenAI | 44.95 | ±2.86 | 3/5 | 0.73× | 2.96× | – | 44.1 | – | 18.50 | 85.22 |
+| neon-4 † | Google | 43.56 | ±3.18 | 4/5 | 1.04× | 2.07× | 72.01 | 46.2 | 62.4 | – | 80.23 |
+| carbon-4 † | Google | 39.61 | ±2.91 | 4/5 | 1.22× | 2.00× | 71.45 | 42.6 | 61.2 | – | 75.77 |
+| sol-6.2 † | OpenAI | 34.23 | ±3.61 | 3/5 | 0.60× | 0.70× | 60.48 | 43.8 | – | – | 79.48 |
+| helium † | Google | 33.06 | ±4.19 | 3/5 | 0.53× | 0.59× | – | 37.0 | 55.2 | – | 74.88 |
+| terra-6.1 † | OpenAI | 25.75 | ±5.21 | 2/5 | 2.51× | 1.01× | 57.69 | – | – | – | 75.52 |
+| m4 † | MiniMax | 25.25 | ±3.89 | 3/5 | 1.48× | 0.56× | – | – | 38.8 | 1.50 | 76.43 |
+| haiku-5.5 † | Anthropic | 25.11 | ±2.70 | 5/5 | 3.61× | 0.53× | 59.43 | 28.9 | 43.8 | 2.50 | 76.59 |
+| ergo-1.0 † | Amazon | 21.98 | ±4.32 | 3/5 | 2.14× | 0.89× | 64.51 | – | 31.5 | – | 68.51 |
+| wonder-1.0 † | Meta | 21.98 | ±3.68 | 4/5 | 0.28× | 1.31× | 64.83 | 25.3 | 40.2 | – | 67.09 |
+| k3.1-pro † | Moonshot AI | 19.74 | ±3.82 | 3/5 | 0.85× | 1.53× | 61.11 | 19.9 | – | – | 71.46 |
+| 4.7 | SpaceXSI | 19.61 | ±3.40 | 5/5 | 0.77× | 4.19× | 62.13 | 28.9 | 29.5 | 0.50 | 69.07 |
+| small-2 | Thinking Machines | 16.29 | ±3.19 | 5/5 | 2.53× | 0.39× | 61.89 | 22.6 | 25.1 | 0.50 | 66.83 |
+| ember-1.0 † | Meta | 11.87 | ±5.26 | 2/5 | 0.27× | 0.03× | 55.99 | – | – | – | 63.96 |
+| luna-6 † | OpenAI | 11.76 | ±3.04 | 4/5 | 0.77× | 0.07× | 50.80 | 22.7 | – | 0.50 | 65.31 |
 
 ## Method
 
 1. Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.
 2. The index is the mean of a model’s z-scores, rescaled so the typical model sits at 30 and one standard deviation across these models is 12.5 points. A model missing a benchmark is averaged over the ones it has.
-3. Error starts from each benchmark’s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier’s comes from a binomial on its task count. FrontierSWE’s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. Vibe’s published margin is used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.
+3. Error starts from each benchmark’s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier’s comes from a binomial on its task count. FrontierSWE’s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench’s and Vibe’s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.
 4. Tokens and cost are compared on a log scale. For each benchmark, take the log of a model’s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1× is the typical model, 2× is twice that and so on.
 
 ## Caveats
@@ -69,6 +69,7 @@ A dash means the model was not scored on that benchmark. † marks incomplete mo
 - FrontierCode: [Cognition](https://cognition.com/)
 - FrontierSWE: [Proximal](https://www.frontierswe.com/)
 - SWE Atlas: [Scale](https://scale.com/)
+- ProgramBench: [Vals AI](https://www.vals.ai/benchmarks/programbench)
 - Vibe Code Bench: [Vals AI](https://www.vals.ai/home)
 
 Made with <3 by [Aarvin Roshin](https://github.com/git-aarvin). Typeset in [Nimbus Sans L](https://open-foundry.com/fonts/nimbus-sans-l).
