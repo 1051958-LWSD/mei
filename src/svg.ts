@@ -481,7 +481,7 @@ const renderScatter = (options: {
 		const mid = dot.y + (SMALL_SIZE * CAP) / 2;
 		const above = dot.y - radius - 2 - SMALL_SIZE * DESC;
 		const below = dot.y + radius + 2 + SMALL_SIZE * CAP;
-		const candidates: readonly { readonly anchor: "start" | "middle" | "end"; readonly x: number; readonly y: number }[] = [
+		const candidates: { readonly anchor: "start" | "middle" | "end"; readonly x: number; readonly y: number }[] = [
 			{ anchor: "start", x: dot.x + radius + 2.5, y: mid },
 			{ anchor: "end", x: dot.x - radius - 2.5, y: mid },
 			{ anchor: "middle", x: dot.x, y: above },
@@ -491,6 +491,16 @@ const renderScatter = (options: {
 			{ anchor: "end", x: dot.x - radius - 2, y: above },
 			{ anchor: "end", x: dot.x - radius - 2, y: below },
 		];
+		for (const extra of [8, 16, 24]) {
+			candidates.push(
+				{ anchor: "middle", x: dot.x, y: above - extra },
+				{ anchor: "middle", x: dot.x, y: below + extra },
+				{ anchor: "start", x: dot.x + radius + 2, y: above - extra },
+				{ anchor: "start", x: dot.x + radius + 2, y: below + extra },
+				{ anchor: "end", x: dot.x - radius - 2, y: above - extra },
+				{ anchor: "end", x: dot.x - radius - 2, y: below + extra },
+			);
+		}
 		let chosen = candidates[0]!;
 		let bestPenalty = Number.POSITIVE_INFINITY;
 		for (const option of candidates) {
@@ -508,9 +518,7 @@ const renderScatter = (options: {
 				break;
 			}
 		}
-		if (bestPenalty === 0) {
-			placed.push(boxOf(chosen.anchor, dot.model, chosen.x, chosen.y));
-		}
+		placed.push(boxOf(chosen.anchor, dot.model, chosen.x, chosen.y));
 		labelMap.set(dot.model, textNode(dot.model, chosen.x, chosen.y, SMALL_SIZE, colors.text, chosen.anchor, used));
 	}
 
