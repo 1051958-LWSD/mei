@@ -142,14 +142,24 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 69.07, margin: 4.61, tokens: 15500000, cost: 15.83 },
 		},
 	},
-	"ember-1.0": {
+	"wonder-full-1.0": {
 		vendor: "meta",
 		benchmarks: {
-			atlas: { score: 55.99, margin: 5.98, tokens: null, cost: 14.46 },
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: null, tokens: null, cost: null },
+			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
+			programBench: { score: 0.5, margin: 0.5, tokens: null, cost: 28.65 },
+			vibe: { score: 68.64, margin: 3.76, tokens: 4500000, cost: 2.29 },
+		},
+	},
+	"ember-1.1": {
+		vendor: "meta",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
 			frontierCode: { score: null, tokens: null, cost: null },
 			frontierSwe: { score: null, margin: null, tokens: null, cost: null },
 			programBench: { score: null, margin: null, tokens: null, cost: null },
-			vibe: { score: 63.96, margin: 4.16, tokens: 5400000, cost: 0.05 },
+			vibe: { score: 70.94, margin: 4.28, tokens: 7950000, cost: 0.05 },
 		},
 	},
 	"luna-6": {

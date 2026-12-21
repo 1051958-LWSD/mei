@@ -870,6 +870,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>Ember 1.1 and Wonder Full from Meta have been added.</li>
 <li>2.4 adds ProgramBench from Vals AI as a fifth benchmark, with its tokens and cost included in the usage and cost comparisons, and resets the bases. Models not yet scored on it are now marked incomplete.</li>
 <li>2.3 resets the bases.</li>
 <li>Opus and Sonnet 5.6 from Anthropic have been added.</li>
