@@ -119,7 +119,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 67.09, margin: 4.1, tokens: 2930000, cost: 1.8 },
 		},
 	},
-	"grok-4.7": {
+	"4.7": {
 		vendor: "spacexsi",
 		benchmarks: {
 			atlas: { score: 62.13, margin: 5.79, tokens: null, cost: 641.97 },
