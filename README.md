@@ -28,28 +28,28 @@ Fewer tokens or lower cost sits further right, so up and to the right is best.
 
 ## Table
 
-A dash means the model was not scored on that benchmark. † marks incomplete models.
+A dash means the model was not scored on that benchmark. † marks uncertain models.
 
 | Model | Vendor | Index | Error | Scored | Tokens | Cost | Atlas | FrontierCode | FrontierSWE | ProgramBench | Vibe |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | fable-5.2 | Anthropic | 50.80 | ±2.66 | 5/5 | 1.83× | 6.05× | 80.55 | 50.2 | 69.9 | 19.00 | 83.52 |
-| opus-5.6 † | Anthropic | 48.56 | ±3.43 | 3/5 | 0.64× | 1.81× | – | 57.6 | – | 22.00 | 80.47 |
-| sonnet-5.6 † | Anthropic | 45.90 | ±2.93 | 3/5 | 1.07× | 1.17× | – | 52.1 | – | 17.00 | 83.29 |
-| astra-6.3 † | OpenAI | 44.95 | ±2.86 | 3/5 | 0.73× | 2.96× | – | 44.1 | – | 18.50 | 85.22 |
-| neon-4 † | Google | 43.56 | ±3.18 | 4/5 | 1.04× | 2.07× | 72.01 | 46.2 | 62.4 | – | 80.23 |
-| carbon-4 † | Google | 39.61 | ±2.91 | 4/5 | 1.22× | 2.00× | 71.45 | 42.6 | 61.2 | – | 75.77 |
-| sol-6.2 † | OpenAI | 34.23 | ±3.61 | 3/5 | 0.60× | 0.70× | 60.48 | 43.8 | – | – | 79.48 |
-| helium † | Google | 33.06 | ±4.19 | 3/5 | 0.53× | 0.59× | – | 37.0 | 55.2 | – | 74.88 |
+| opus-5.6 | Anthropic | 48.56 | ±3.43 | 3/5 | 0.64× | 1.81× | – | 57.6 | – | 22.00 | 80.47 |
+| sonnet-5.6 | Anthropic | 45.90 | ±2.93 | 3/5 | 1.07× | 1.17× | – | 52.1 | – | 17.00 | 83.29 |
+| astra-6.3 | OpenAI | 44.95 | ±2.86 | 3/5 | 0.73× | 2.96× | – | 44.1 | – | 18.50 | 85.22 |
+| neon-4 | Google | 43.56 | ±3.18 | 4/5 | 1.04× | 2.07× | 72.01 | 46.2 | 62.4 | – | 80.23 |
+| carbon-4 | Google | 39.61 | ±2.91 | 4/5 | 1.22× | 2.00× | 71.45 | 42.6 | 61.2 | – | 75.77 |
+| sol-6.2 | OpenAI | 34.23 | ±3.61 | 3/5 | 0.60× | 0.70× | 60.48 | 43.8 | – | – | 79.48 |
+| helium | Google | 33.06 | ±4.19 | 3/5 | 0.53× | 0.59× | – | 37.0 | 55.2 | – | 74.88 |
 | terra-6.1 † | OpenAI | 25.75 | ±5.21 | 2/5 | 2.51× | 1.01× | 57.69 | – | – | – | 75.52 |
 | m4 † | MiniMax | 25.25 | ±3.89 | 3/5 | 1.48× | 0.56× | – | – | 38.8 | 1.50 | 76.43 |
-| haiku-5.5 † | Anthropic | 25.11 | ±2.70 | 5/5 | 3.61× | 0.53× | 59.43 | 28.9 | 43.8 | 2.50 | 76.59 |
+| haiku-5.5 | Anthropic | 25.11 | ±2.70 | 5/5 | 3.61× | 0.53× | 59.43 | 28.9 | 43.8 | 2.50 | 76.59 |
 | ergo-1.0 † | Amazon | 21.98 | ±4.32 | 3/5 | 2.14× | 0.89× | 64.51 | – | 31.5 | – | 68.51 |
-| wonder-1.0 † | Meta | 21.98 | ±3.68 | 4/5 | 0.28× | 1.31× | 64.83 | 25.3 | 40.2 | – | 67.09 |
-| k3.1-pro † | Moonshot AI | 19.74 | ±3.82 | 3/5 | 0.85× | 1.53× | 61.11 | 19.9 | – | – | 71.46 |
+| wonder-1.0 | Meta | 21.98 | ±3.68 | 4/5 | 0.28× | 1.31× | 64.83 | 25.3 | 40.2 | – | 67.09 |
+| k3.1-pro | Moonshot AI | 19.74 | ±3.82 | 3/5 | 0.85× | 1.53× | 61.11 | 19.9 | – | – | 71.46 |
 | 4.7 | SpaceXSI | 19.61 | ±3.40 | 5/5 | 0.77× | 4.19× | 62.13 | 28.9 | 29.5 | 0.50 | 69.07 |
 | small-2 | Thinking Machines | 16.29 | ±3.19 | 5/5 | 2.53× | 0.39× | 61.89 | 22.6 | 25.1 | 0.50 | 66.83 |
 | ember-1.0 † | Meta | 11.87 | ±5.26 | 2/5 | 0.27× | 0.03× | 55.99 | – | – | – | 63.96 |
-| luna-6 † | OpenAI | 11.76 | ±3.04 | 4/5 | 0.77× | 0.07× | 50.80 | 22.7 | – | 0.50 | 65.31 |
+| luna-6 | OpenAI | 11.76 | ±3.04 | 4/5 | 0.77× | 0.07× | 50.80 | 22.7 | – | 0.50 | 65.31 |
 
 ## Method
 
@@ -62,7 +62,7 @@ A dash means the model was not scored on that benchmark. † marks incomplete mo
 
 - Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.
 - Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.
-- Incomplete models are missing a benchmark. Their position is less certain and not strictly comparable.
+- Uncertain models are scored on under half of the benchmarks for a metric. Their position is less certain and not strictly comparable.
 
 ## Credits
 
