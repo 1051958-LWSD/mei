@@ -6,9 +6,9 @@ export type UsageResult = {
 	readonly count: number;
 };
 
-type TokenBenchmark = "frontierCode" | "programBench" | "vibe";
+type TokenBenchmark = "cursorBench" | "frontierCode" | "programBench" | "vibe";
 
-const benchmarks: readonly TokenBenchmark[] = ["frontierCode", "programBench", "vibe"];
+const benchmarks: readonly TokenBenchmark[] = ["cursorBench", "frontierCode", "programBench", "vibe"];
 
 export const usageTotal = benchmarks.length;
 

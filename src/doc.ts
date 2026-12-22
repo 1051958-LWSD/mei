@@ -14,6 +14,7 @@ type Row = {
 	readonly cost: number;
 	readonly uncertain: boolean;
 	readonly atlas: number | null;
+	readonly cursorBench: number | null;
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
 	readonly programBench: number | null;
@@ -47,6 +48,7 @@ const rows = (): readonly Row[] =>
 			return {
 				atlas: data.benchmarks.atlas.score,
 				cost: spend.ratio,
+				cursorBench: data.benchmarks.cursorBench.score,
 				error: score.error,
 				frontierCode: data.benchmarks.frontierCode.score,
 				frontierSwe: data.benchmarks.frontierSwe.score,
@@ -63,8 +65,8 @@ const rows = (): readonly Row[] =>
 		.toSorted((a, b) => b.index - a.index || a.model.localeCompare(b.model));
 
 const table = (list: readonly Row[]): string => {
-	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "FrontierCode", "FrontierSWE", "ProgramBench", "Vibe"];
-	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
+	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "CursorBench", "FrontierCode", "FrontierSWE", "ProgramBench", "Vibe"];
+	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
 	const body = list.map((row) => [
 		`${esc(row.model)}${row.uncertain ? " \u2020" : ""}`,
 		vendorNames[row.vendor],
@@ -74,6 +76,7 @@ const table = (list: readonly Row[]): string => {
 		`${row.tokens.toFixed(2)}${times}`,
 		`${row.cost.toFixed(2)}${times}`,
 		row.atlas === null ? dash : row.atlas.toFixed(2),
+		row.cursorBench === null ? dash : row.cursorBench.toFixed(1),
 		row.frontierCode === null ? dash : row.frontierCode.toFixed(1),
 		row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1),
 		row.programBench === null ? dash : row.programBench.toFixed(2),
@@ -127,7 +130,7 @@ export function readme(): string {
 		"",
 		"1. Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.",
 		`2. The index is the mean of a model\u2019s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.`,
-		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. Frontier\u2019s comes from a binomial on its task count. FrontierSWE\u2019s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench\u2019s and Vibe\u2019s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
+		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. CursorBench 4.1 does not publish a standard error or task count, so it is omitted from the error sum while still counted in the benchmark average. Frontier\u2019s comes from a binomial on its task count. FrontierSWE\u2019s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench\u2019s and Vibe\u2019s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
 		`4. Tokens and cost are compared on a log scale. For each benchmark, take the log of a model\u2019s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.`,
 		"",
 		"## Caveats",
@@ -138,6 +141,7 @@ export function readme(): string {
 		"",
 		"## Credits",
 		"",
+		"- CursorBench 4.1: [Cursor](https://cursor.com/cursorbench)",
 		"- FrontierCode: [Cognition](https://cognition.com/)",
 		"- FrontierSWE: [Proximal](https://www.frontierswe.com/)",
 		"- SWE Atlas: [Scale](https://scale.com/)",
