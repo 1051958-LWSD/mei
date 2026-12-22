@@ -16,6 +16,7 @@ export const colors = {
 export const vendors: Readonly<Record<Vendor, string>> = {
 	amazon: "#e47911",
 	anthropic: "#fb2123",
+	deepseek: "#4f46e5",
 	google: "#ffbe00",
 	meta: "#325eaf",
 	minimax: "#e11d74",
@@ -109,6 +110,7 @@ const LOG_TICKS = [100, 50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.
 const vendorNames: Readonly<Record<Vendor, string>> = {
 	amazon: "Amazon",
 	anthropic: "Anthropic",
+	deepseek: "DeepSeek",
 	google: "Google",
 	meta: "Meta",
 	minimax: "MiniMax",

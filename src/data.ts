@@ -1,4 +1,4 @@
-export type Vendor = "amazon" | "anthropic" | "google" | "meta" | "minimax" | "moonshot" | "openai" | "spacexsi" | "thinkingmachines";
+export type Vendor = "amazon" | "anthropic" | "deepseek" | "google" | "meta" | "minimax" | "moonshot" | "openai" | "spacexsi" | "thinkingmachines";
 
 export type ModelData = {
 	readonly vendor: Vendor;
@@ -200,6 +200,16 @@ export const models: Readonly<Record<string, ModelData>> = {
 			frontierSwe: { score: 38.8, margin: null, tokens: null, cost: null },
 			programBench: { score: 1.5, margin: 0.86, tokens: 47520000, cost: 4.03 },
 			vibe: { score: 76.43, margin: 4, tokens: 47870000, cost: 3.22 },
+		},
+	},
+	"v4.1-flash-1214": {
+		vendor: "deepseek",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: null, tokens: null, cost: null },
+			frontierSwe: { score: 39.7, margin: null, tokens: null, cost: null },
+			programBench: { score: null, margin: null, tokens: null, cost: null },
+			vibe: { score: 72.93, margin: 4.08, tokens: 40510000, cost: 0.56 },
 		},
 	},
 };

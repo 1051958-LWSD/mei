@@ -26,6 +26,7 @@ const dash = "\u2013";
 const vendorNames: Readonly<Record<Vendor, string>> = {
 	amazon: "Amazon",
 	anthropic: "Anthropic",
+	deepseek: "DeepSeek",
 	google: "Google",
 	meta: "Meta",
 	minimax: "MiniMax",
