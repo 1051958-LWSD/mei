@@ -782,6 +782,11 @@ tr[data-state=off] .sw{opacity:.3}
 .chip,th button{min-height:44px}
 .exports dt,.exports a{padding:12px 0}
 }
+@media (max-width:30rem){
+.chip{min-height:32px}
+.row:not(.head){height:24px}
+.track{margin:-4px 0}
+}
 `
 	.trim()
 	.replaceAll(/\n+/g, "\n");
