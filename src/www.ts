@@ -32,7 +32,7 @@ type Scatter = {
 	readonly id: string;
 	readonly title: string;
 	readonly xLabel: string;
-	readonly mode: "log" | "sqrt";
+	readonly mode: "log" | "sqrt" | "atan-log";
 	readonly xMin: number;
 	readonly xMax: number;
 	readonly xTicks: readonly number[];
@@ -118,7 +118,7 @@ const scatterOf = (
 	id: string,
 	title: string,
 	xLabel: string,
-	mode: "log" | "sqrt",
+	mode: "log" | "sqrt" | "atan-log",
 	ratio: (row: Row) => number,
 	uncertain: (row: Row) => boolean,
 ): Scatter => {
@@ -126,10 +126,11 @@ const scatterOf = (
 	const maxRatio = Math.max(...ratios);
 	const minRatio = Math.min(...ratios);
 	const linearMax = Math.ceil(maxRatio / 2) * 2;
-	const xMax = mode === "log" ? (logTicks.toReversed().find((t) => t >= maxRatio) ?? maxRatio) : linearMax;
-	const xMin = mode === "log" ? (logTicks.find((t) => t <= minRatio) ?? minRatio) : 0;
+	const isLogTicks = mode === "log" || mode === "atan-log";
+	const xMax = isLogTicks ? (logTicks.toReversed().find((t) => t >= maxRatio) ?? maxRatio) : linearMax;
+	const xMin = isLogTicks ? (logTicks.find((t) => t <= minRatio) ?? minRatio) : 0;
 	const xTicks =
-		mode === "log"
+		isLogTicks
 			? logTicks.filter((t) => t <= xMax && t >= xMin)
 			: [
 					...Array.from({ length: Math.floor(linearMax / 2) }, (_, i) => linearMax - i * 2),
@@ -144,7 +145,8 @@ const scatterOf = (
 		score: row.index,
 		vendor: row.vendor,
 	}));
-	const front = pareto(points).map(({ model }) => model);
+	const scaleX = (r: number): number => (mode === "atan-log" ? Math.atan(Math.log(r)) : mode === "log" ? Math.log(r) : Math.sqrt(r));
+	const front = pareto(points, scaleX).map(({ model }) => model);
 	return {
 		id,
 		mode,
@@ -162,7 +164,7 @@ const scatterOf = (
 
 const scatters: readonly Scatter[] = [
 	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scored * 2 < total || row.tokensScored * 2 < usageTotal),
-	scatterOf("costs-to-index", "Index against cost", "Relative cost", "sqrt", (row) => row.cost, (row) => row.scored * 2 < total || row.costScored * 2 < costTotal),
+	scatterOf("costs-to-index", "Index against cost", "Relative cost", "atan-log", (row) => row.cost, (row) => row.scored * 2 < total || row.costScored * 2 < costTotal),
 ];
 
 const payload: Payload = {
@@ -211,7 +213,13 @@ function client(data: Payload): void {
 
 	for (const chart of find<HTMLElement>("ol.bars")) {
 		const ceiling = Number(chart.dataset["ceiling"]);
+		const min = Number(chart.dataset["min"] ?? 0);
+		const isLog = chart.dataset["scale"] === "log";
 		const ratio = chart.dataset["unit"] === "ratio";
+		const logMin = isLog ? Math.log(min) : 0;
+		const logMax = isLog ? Math.log(ceiling) : 0;
+		const percentOf = (value: number): number =>
+			isLog ? ((Math.log(value) - logMin) / (logMax - logMin)) * 100 : ((value - min) / (ceiling - min)) * 100;
 		const lines = [...chart.querySelectorAll<SVGLineElement>(".guide")];
 		const tag = chart.querySelector<HTMLElement>(".guide-label")!;
 		const track = chart.querySelector<HTMLElement>(".axis")!;
@@ -225,7 +233,7 @@ function client(data: Payload): void {
 			tag.textContent = text;
 			tag.classList.toggle("idle", !shown);
 		};
-		const rest = (): void => (ratio ? move(100 / ceiling, "1\u00d7", true) : move(0, "", false));
+		const rest = (): void => (ratio ? move(percentOf(1), "1\u00d7", true) : move(0, "", false));
 		const follow = (event: PointerEvent): void => {
 			const rect = track.getBoundingClientRect();
 			const fraction = (event.clientX - rect.left) / rect.width;
@@ -233,7 +241,7 @@ function client(data: Payload): void {
 				rest();
 				return;
 			}
-			const value = fraction * ceiling;
+			const value = isLog ? Math.exp(logMin + fraction * (logMax - logMin)) : min + fraction * (ceiling - min);
 			move(fraction * 100, ratio ? `${value.toFixed(2)}\u00d7` : value.toFixed(2), true);
 		};
 		chart.addEventListener("pointermove", follow);
@@ -292,12 +300,11 @@ function client(data: Payload): void {
 		const plot = W - left - 20;
 		const top = 12;
 		const bottom = H - 48;
-		const logMin = Math.log(cfg.xMin);
-		const logMax = Math.log(cfg.xMax);
-		const px = (ratio: number): number =>
-			cfg.mode === "log"
-				? left + ((logMax - Math.log(ratio)) / (logMax - logMin)) * plot
-				: left + ((Math.sqrt(cfg.xMax) - Math.sqrt(ratio)) / Math.sqrt(cfg.xMax)) * plot;
+		const scaleX = (ratio: number): number =>
+			cfg.mode === "atan-log" ? Math.atan(Math.log(ratio)) : cfg.mode === "log" ? Math.log(ratio) : Math.sqrt(ratio);
+		const sMin = scaleX(cfg.xMin);
+		const sMax = scaleX(cfg.xMax);
+		const px = (ratio: number): number => left + ((sMax - scaleX(ratio)) / (sMax - sMin)) * plot;
 		const py = (score: number): number => bottom - (score / cfg.yMax) * (bottom - top);
 		const stroke = (d: string, color: string, extra: Record<string, string | number> = {}): SVGElement =>
 			make("path", { class: "grid", d, fill: "none", style: `stroke:${color}`, "stroke-width": 1, ...extra });
@@ -306,8 +313,17 @@ function client(data: Payload): void {
 		for (const tick of cfg.yTicks) {
 			nodes.push(stroke(`M${left} ${py(tick)}H${left + plot}`, "var(--bar)"));
 		}
-		for (const tick of cfg.xTicks) {
-			nodes.push(stroke(`M${px(tick)} ${top}V${bottom}`, "var(--bar)"));
+		const gridXs: number[] = [];
+		const oneIdx = cfg.xTicks.indexOf(1);
+		const everyOther = new Set(cfg.xTicks.filter((_, i) => (oneIdx < 0 ? i % 2 === 0 : (i - oneIdx) % 2 === 0)));
+		for (const tick of cfg.xTicks.slice().sort((a, b) => Number(b === 1) - Number(a === 1) || Number(everyOther.has(b)) - Number(everyOther.has(a)))) {
+			const x = px(tick);
+			if (tick === 1 || gridXs.every((other) => Math.abs(x - other) >= 32)) {
+				gridXs.push(x);
+				if (tick !== 1) {
+					nodes.push(stroke(`M${x} ${top}V${bottom}`, "var(--bar)"));
+				}
+			}
 		}
 		if (1 >= cfg.xMin && 1 <= cfg.xMax) {
 			nodes.push(stroke(`M${px(1)} ${top}V${bottom}`, "var(--muted)", { "stroke-dasharray": "3 3" }));
@@ -508,14 +524,27 @@ function client(data: Payload): void {
 	apply();
 }
 
-const bars = (items: readonly Bar[], ceiling: number, unit: "index" | "ratio", noteTotal: number): string => {
-	const x = (value: number): string => `${num((value / ceiling) * 100)}%`;
+const bars = (
+	items: readonly Bar[],
+	ceiling: number,
+	unit: "index" | "ratio",
+	noteTotal: number,
+	min = 0,
+	scale: "linear" | "log" = "linear",
+): string => {
+	const isLog = scale === "log";
+	const logMin = isLog ? Math.log(min) : 0;
+	const logMax = isLog ? Math.log(ceiling) : 0;
+	const x = (value: number): string => {
+		const pct = isLog ? ((Math.log(value) - logMin) / (logMax - logMin)) * 100 : ((value - min) / (ceiling - min)) * 100;
+		return `${num(Math.max(0, pct))}%`;
+	};
 	const ratio = unit === "ratio";
 	const at = ratio ? x(1) : "0%";
 	const line = `<line class="guide${ratio ? "" : " idle"}" x1="${at}" x2="${at}" y1="0" y2="32" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>`;
 	const head = `<li class="row head" aria-hidden="true"><div class="axis"><span class="guide-label${ratio ? "" : " idle"}" style="left:${at}">${ratio ? `1${times}` : ""}</span></div></li>`;
 	return [
-		`<ol class="bars${ratio ? " plain" : ""}" role="list" data-ceiling="${ceiling}" data-unit="${unit}">`,
+		`<ol class="bars${ratio ? " plain" : ""}" role="list" data-min="${min}" data-ceiling="${ceiling}" data-scale="${scale}" data-unit="${unit}">`,
 		head,
 		...items.map(({ error, model, note, partial, value, vendor }) => {
 			const mid = 16;
@@ -551,18 +580,26 @@ const indexBars = bars(
 	total,
 );
 const tokenRows = rows.toSorted((a, b) => a.tokens - b.tokens);
+const tokenMin = logTicks.find((t) => t <= Math.min(...tokenRows.map((row) => row.tokens))) ?? Math.min(...tokenRows.map((row) => row.tokens));
+const tokenMax = logTicks.toReversed().find((t) => t >= Math.max(...tokenRows.map((row) => row.tokens))) ?? Math.max(...tokenRows.map((row) => row.tokens));
 const tokenBars = bars(
 	tokenRows.map((row) => ({ model: row.model, note: String(row.tokensScored), partial: row.tokensScored * 2 < usageTotal, value: row.tokens, vendor: row.vendor })),
-	Math.ceil(Math.max(...rows.map((row) => row.tokens))),
+	tokenMax,
 	"ratio",
 	usageTotal,
+	tokenMin,
+	"log",
 );
 const costRows = rows.toSorted((a, b) => a.cost - b.cost);
+const costMin = logTicks.find((t) => t <= Math.min(...costRows.map((row) => row.cost))) ?? Math.min(...costRows.map((row) => row.cost));
+const costMax = logTicks.toReversed().find((t) => t >= Math.max(...costRows.map((row) => row.cost))) ?? Math.max(...costRows.map((row) => row.cost));
 const costBars = bars(
 	costRows.map((row) => ({ model: row.model, note: String(row.costScored), partial: row.costScored * 2 < costTotal, value: row.cost, vendor: row.vendor })),
-	Math.ceil(Math.max(...rows.map((row) => row.cost))),
+	costMax,
 	"ratio",
 	costTotal,
+	costMin,
+	"log",
 );
 
 const swatchOf = (paint: string): string =>

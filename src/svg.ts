@@ -237,9 +237,12 @@ const renderBarChart = (options: {
 		readonly errorText?: string;
 	}[];
 	readonly ceiling: number;
+	readonly min?: number;
+	readonly scale?: "linear" | "log";
 	readonly referenceOne: boolean;
 }): string => {
-	const { ceiling, desc, items, referenceOne, title } = options;
+	const { ceiling, desc, items, min = 0, referenceOne, scale = "linear", title } = options;
+	const isLog = scale === "log";
 	const used = new Set<number>();
 	const nameWidth = Math.max(...items.map((item) => measure(item.model, FONT_SIZE)));
 	const left = MARGIN + nameWidth + GAP;
@@ -256,7 +259,12 @@ const renderBarChart = (options: {
 	const legendY = top + barsHeight + MARGIN;
 	const height = legendY + LEGEND_STEP * 2 + SWATCH + MARGIN;
 
-	const px = (value: number): number => left + (value / ceiling) * PLOT_W;
+	const logMin = isLog ? Math.log(min) : 0;
+	const logMax = isLog ? Math.log(ceiling) : 0;
+	const px = (value: number): number =>
+		isLog
+			? left + ((Math.log(value) - logMin) / (logMax - logMin)) * PLOT_W
+			: left + ((value - min) / (ceiling - min)) * PLOT_W;
 
 	const barNodes: string[] = [];
 	const textNodes: string[] = [];
@@ -264,7 +272,7 @@ const renderBarChart = (options: {
 	items.forEach((item, idx) => {
 		const y = top + idx * ROW_STEP;
 		const fill = item.partial ? `url(#partial-${esc(item.model)})` : vendors[item.vendor];
-		const bw = num((item.value / ceiling) * PLOT_W);
+		const bw = num(Math.max(0, px(item.value) - left));
 		let whisker = "";
 		if (item.error !== undefined) {
 			const x0 = num(px(item.value - item.error));
@@ -284,6 +292,39 @@ const renderBarChart = (options: {
 		const baseline = y + BAR_H / 2 + (FONT_SIZE * CAP) / 2;
 		textNodes.push(textNode(item.valueText, hasError ? valueRight : left + PLOT_W + GAP, baseline, FONT_SIZE, colors.text, hasError ? "end" : "start", used));
 	});
+
+	if (isLog) {
+		const ticks = LOG_TICKS.filter((t) => t <= ceiling && t >= min);
+		const taken: Box[] = [];
+		const kept = new Set<number>();
+		const oneIdx = ticks.indexOf(1);
+		const everyOther = ticks.filter((_, i) => (oneIdx < 0 ? i % 2 === 0 : (i - oneIdx) % 2 === 0));
+		for (const tick of everyOther.toSorted((a, b) => Number(b === 1) - Number(a === 1))) {
+			const label = `${tick}\u00d7`;
+			const half = measure(label, SMALL_SIZE) / 2;
+			const box: Box = { x0: px(tick) - half - 5, x1: px(tick) + half + 5, y0: 0, y1: 1 };
+			if (taken.every((other) => overlap(box, other) === 0)) {
+				taken.push(box);
+				kept.add(tick);
+			}
+		}
+		const GRID_GAP = 32;
+		const gridXs: number[] = [];
+		for (const tick of ticks.toSorted((a, b) => Number(b === 1) - Number(a === 1) || Number(kept.has(b)) - Number(kept.has(a)))) {
+			const x = px(tick);
+			if (tick === 1 || gridXs.every((other) => Math.abs(x - other) >= GRID_GAP)) {
+				gridXs.push(x);
+				if (tick !== 1) {
+					barNodes.unshift(`<path d="M${num(x)} ${num(top - 2)}V${num(top + barsHeight + 2)}" fill="none" stroke="${colors.bar}" stroke-width="1"/>`);
+				}
+			}
+		}
+		for (const tick of ticks) {
+			if (tick !== 1 && kept.has(tick)) {
+				textNodes.push(textNode(`${tick}\u00d7`, px(tick), MARGIN + FONT_SIZE * CAP, SMALL_SIZE, colors.muted, "middle", used));
+			}
+		}
+	}
 
 	if (referenceOne) {
 		const x1 = num(px(1));
@@ -345,7 +386,10 @@ export function index(): string {
 
 export function tokens(): string {
 	const sorted = rows.toSorted((a, b) => a.tokens - b.tokens || a.model.localeCompare(b.model));
-	const ceiling = Math.ceil(Math.max(...sorted.map((row) => row.tokens)));
+	const minRatio = Math.min(...sorted.map((row) => row.tokens));
+	const maxRatio = Math.max(...sorted.map((row) => row.tokens));
+	const min = LOG_TICKS.find((t) => t <= minRatio) ?? minRatio;
+	const ceiling = LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio;
 	const items = sorted.map((row) => ({
 		model: row.model,
 		partial: row.tokensScored * 2 < usageTotal,
@@ -357,12 +401,15 @@ export function tokens(): string {
 	const desc = sorted
 		.map((row) => `${row.model} ${row.tokens.toFixed(2)}\u00d7${row.tokensScored < usageTotal ? ` (${row.tokensScored} of ${usageTotal} benchmarks)` : ""}`)
 		.join(", ");
-	return renderBarChart({ ceiling, desc, items, referenceOne: true, title: "Token usage by model, relative to the typical model (1\u00d7)" });
+	return renderBarChart({ ceiling, desc, items, min, referenceOne: true, scale: "log", title: "Token usage by model, relative to the typical model (1\u00d7)" });
 }
 
 export function costs(): string {
 	const sorted = rows.toSorted((a, b) => a.cost - b.cost || a.model.localeCompare(b.model));
-	const ceiling = Math.ceil(Math.max(...sorted.map((row) => row.cost)));
+	const minRatio = Math.min(...sorted.map((row) => row.cost));
+	const maxRatio = Math.max(...sorted.map((row) => row.cost));
+	const min = LOG_TICKS.find((t) => t <= minRatio) ?? minRatio;
+	const ceiling = LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio;
 	const items = sorted.map((row) => ({
 		model: row.model,
 		partial: row.costScored * 2 < costTotal,
@@ -374,7 +421,7 @@ export function costs(): string {
 	const desc = sorted
 		.map((row) => `${row.model} ${row.cost.toFixed(2)}\u00d7${row.costScored < costTotal ? ` (${row.costScored} of ${costTotal} benchmarks)` : ""}`)
 		.join(", ");
-	return renderBarChart({ ceiling, desc, items, referenceOne: true, title: "Cost by model, relative to the typical model (1\u00d7)" });
+	return renderBarChart({ ceiling, desc, items, min, referenceOne: true, scale: "log", title: "Cost by model, relative to the typical model (1\u00d7)" });
 }
 
 type Box = { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
@@ -385,7 +432,7 @@ const overlap = (a: Box, b: Box): number =>
 const renderScatter = (options: {
 	readonly title: string;
 	readonly xLabel: string;
-	readonly mode: "log" | "sqrt";
+	readonly mode: "log" | "sqrt" | "atan-log";
 	readonly unitLabel: string;
 	readonly ratio: (row: Row) => number;
 	readonly partialRatio: (row: Row) => boolean;
@@ -397,10 +444,11 @@ const renderScatter = (options: {
 	const maxRatio = Math.max(...ratios);
 	const minRatio = Math.min(...ratios);
 	const linearMax = Math.ceil(maxRatio / 2) * 2;
-	const xMax = mode === "log" ? (LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio) : linearMax;
-	const xMin = mode === "log" ? (LOG_TICKS.find((t) => t <= minRatio) ?? minRatio) : 0;
+	const isLogTicks = mode === "log" || mode === "atan-log";
+	const xMax = isLogTicks ? (LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio) : linearMax;
+	const xMin = isLogTicks ? (LOG_TICKS.find((t) => t <= minRatio) ?? minRatio) : 0;
 	const xTicks =
-		mode === "log"
+		isLogTicks
 			? LOG_TICKS.filter((t) => t <= xMax && t >= xMin)
 			: [
 					...Array.from({ length: Math.floor(linearMax / 2) }, (_, i) => linearMax - i * 2),
@@ -422,20 +470,41 @@ const renderScatter = (options: {
 	const legendY = xLabelBaseline + MARGIN;
 	const height = legendY + LEGEND_STEP * 2 + SWATCH + MARGIN;
 
-	const logMin = Math.log(xMin);
-	const logMax = Math.log(xMax);
-	const px = (r: number): number =>
-		mode === "log"
-			? left + ((logMax - Math.log(r)) / (logMax - logMin)) * PLOT_W
-			: left + ((Math.sqrt(xMax) - Math.sqrt(r)) / Math.sqrt(xMax)) * PLOT_W;
+	const scaleX = (r: number): number =>
+		mode === "atan-log" ? Math.atan(Math.log(r)) : mode === "log" ? Math.log(r) : Math.sqrt(r);
+	const sMin = scaleX(xMin);
+	const sMax = scaleX(xMax);
+	const px = (r: number): number => left + ((sMax - scaleX(r)) / (sMax - sMin)) * PLOT_W;
 	const py = (score: number): number => bottom - (score / yMax) * plotH;
 
+	const taken: Box[] = [];
+	const kept = new Set<number>();
+	const oneIdx = xTicks.indexOf(1);
+	const everyOtherTicks = xTicks.filter((_, i) => (oneIdx < 0 ? i % 2 === 0 : (i - oneIdx) % 2 === 0));
+	for (const tick of everyOtherTicks.toSorted((a, b) => Number(b === 1) - Number(a === 1))) {
+		const label = `${tick}\u00d7`;
+		const half = measure(label, FONT_SIZE) / 2;
+		const box: Box = { x0: px(tick) - half - 6, x1: px(tick) + half + 6, y0: 0, y1: 1 };
+		if (taken.every((other) => overlap(box, other) === 0)) {
+			taken.push(box);
+			kept.add(tick);
+		}
+	}
+	const GRID_GAP = 32;
+	const gridXs: number[] = [];
 	const gridNodes: string[] = [];
 	for (const tick of yTicks) {
 		gridNodes.push(`<path d="M${num(left)} ${num(py(tick))}H${num(left + PLOT_W)}" fill="none" stroke="${colors.bar}" stroke-width="1"/>`);
 	}
-	for (const tick of xTicks) {
-		gridNodes.push(`<path d="M${num(px(tick))} ${top}V${bottom}" fill="none" stroke="${colors.bar}" stroke-width="1"/>`);
+	const gridOrder = xTicks.toSorted((a, b) => Number(b === 1) - Number(a === 1) || Number(kept.has(b)) - Number(kept.has(a)));
+	for (const tick of gridOrder) {
+		const x = px(tick);
+		if (tick === 1 || gridXs.every((other) => Math.abs(x - other) >= GRID_GAP)) {
+			gridXs.push(x);
+			if (tick !== 1) {
+				gridNodes.push(`<path d="M${num(x)} ${top}V${bottom}" fill="none" stroke="${colors.bar}" stroke-width="1"/>`);
+			}
+		}
 	}
 	if (1 >= xMin && 1 <= xMax) {
 		gridNodes.push(`<path d="M${num(px(1))} ${top}V${bottom}" fill="none" stroke="${colors.muted}" stroke-width="1" stroke-dasharray="3 3"/>`);
@@ -453,7 +522,7 @@ const renderScatter = (options: {
 		y: py(row.index),
 	}));
 
-	const hull = pareto(points);
+	const hull = pareto(points, scaleX);
 	if (hull.length > 1) {
 		gridNodes.push(
 			`<path d="M${hull.map((p) => `${num(p.x)} ${num(p.y)}`).join(" L")}" fill="none" stroke="${colors.pareto}" stroke-width="1.25"/>`,
@@ -575,17 +644,7 @@ const renderScatter = (options: {
 	for (const tick of yTicks) {
 		axisNodes.push(textNode(String(tick), left - GAP, py(tick) + (FONT_SIZE * CAP) / 2, FONT_SIZE, colors.muted, "end", used));
 	}
-	const taken: Box[] = [];
-	const kept = new Set<number>();
-	for (const tick of xTicks.toSorted((a, b) => Number(b === 1) - Number(a === 1))) {
-		const label = `${tick}\u00d7`;
-		const half = measure(label, FONT_SIZE) / 2;
-		const box: Box = { x0: px(tick) - half - 6, x1: px(tick) + half + 6, y0: 0, y1: 1 };
-		if (taken.every((other) => overlap(box, other) === 0)) {
-			taken.push(box);
-			kept.add(tick);
-		}
-	}
+
 	for (const tick of xTicks) {
 		if (kept.has(tick)) {
 			axisNodes.push(textNode(`${tick}\u00d7`, px(tick), tickBaseline, FONT_SIZE, colors.muted, "middle", used));
@@ -616,7 +675,7 @@ export function tokensToIndex(): string {
 
 export function costsToIndex(): string {
 	return renderScatter({
-		mode: "sqrt",
+		mode: "atan-log",
 		partialRatio: (row) => row.costScored * 2 < costTotal,
 		ratio: (row) => row.cost,
 		ratioTooltip: (row) => `${row.cost.toFixed(2)}\u00d7 typical cost${row.costScored < costTotal ? ` (${row.costScored} of ${costTotal} benchmarks)` : ""}`,

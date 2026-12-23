@@ -1,4 +1,4 @@
-export function pareto<T extends { readonly ratio: number; readonly score: number }>(points: readonly T[]): T[] {
+export function pareto<T extends { readonly ratio: number; readonly score: number }>(points: readonly T[], scale: (ratio: number) => number = (ratio) => ratio): T[] {
 	let best = Number.NEGATIVE_INFINITY;
 	const front = points
 		.toSorted((a, b) => a.ratio - b.ratio || b.score - a.score)
@@ -14,7 +14,7 @@ export function pareto<T extends { readonly ratio: number; readonly score: numbe
 		while (hull.length >= 2) {
 			const a = hull[hull.length - 2]!;
 			const b = hull[hull.length - 1]!;
-			const cross = (b.ratio - a.ratio) * (point.score - a.score) - (b.score - a.score) * (point.ratio - a.ratio);
+			const cross = (scale(b.ratio) - scale(a.ratio)) * (point.score - a.score) - (b.score - a.score) * (scale(point.ratio) - scale(a.ratio));
 			if (cross < 0) {
 				break;
 			}
