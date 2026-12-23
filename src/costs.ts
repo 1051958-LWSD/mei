@@ -6,9 +6,9 @@ export type CostResult = {
 	readonly count: number;
 };
 
-type CostBenchmark = "atlas" | "cursorBench" | "frontierCode" | "frontierSwe" | "programBench" | "vibe";
+type CostBenchmark = "atlas" | "cursorBench" | "frontier3d" | "frontierCode" | "frontierSwe" | "programBench" | "vibe";
 
-const benchmarks: readonly CostBenchmark[] = ["atlas", "cursorBench", "frontierCode", "frontierSwe", "programBench", "vibe"];
+const benchmarks: readonly CostBenchmark[] = ["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "vibe"];
 
 export const costTotal = benchmarks.length;
 

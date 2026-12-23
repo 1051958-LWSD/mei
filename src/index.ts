@@ -7,9 +7,9 @@ export type IndexResult = {
 	readonly count: number;
 };
 
-type BenchmarkKey = "atlas" | "cursorBench" | "frontierCode" | "frontierSwe" | "programBench" | "vibe";
+type BenchmarkKey = "atlas" | "cursorBench" | "frontier3d" | "frontierCode" | "frontierSwe" | "programBench" | "vibe";
 
-const benchmarks: readonly BenchmarkKey[] = ["atlas", "cursorBench", "frontierCode", "frontierSwe", "programBench", "vibe"];
+const benchmarks: readonly BenchmarkKey[] = ["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "vibe"];
 
 export const total = benchmarks.length;
 
@@ -25,6 +25,9 @@ const standardError = (model: string, key: BenchmarkKey): number | null => {
 	}
 	if (key === "cursorBench") {
 		return null;
+	}
+	if (key === "frontier3d") {
+		return models[model]!.benchmarks.frontier3d.margin! / ATLAS_Z;
 	}
 	if (key === "frontierCode") {
 		const p = entry.score / 100;
