@@ -2,11 +2,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
-import { result, total } from "./index.ts";
+import { result, total, uncertainCount, uncertainTotal } from "./index.ts";
 import { cost, costTotal } from "./costs.ts";
 import { pareto } from "./pareto.ts";
 import { colors, hatch, tint, vendors } from "./svg.ts";
-import { usage, usageTotal } from "./tokens.ts";
+import { usage, usageTotal, usageUncertainCount, usageUncertainTotal } from "./tokens.ts";
 
 type Row = {
 	readonly model: string;
@@ -14,8 +14,10 @@ type Row = {
 	readonly index: number;
 	readonly error: number;
 	readonly scored: number;
+	readonly scoredEffective: number;
 	readonly tokens: number;
 	readonly tokensScored: number;
+	readonly tokensEffective: number;
 	readonly cost: number;
 	readonly costScored: number;
 	readonly uncertain: boolean;
@@ -25,6 +27,8 @@ type Row = {
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
 	readonly programBench: number | null;
+	readonly tmlDestructiveActions: number | null;
+	readonly tmlSafeAgent: number | null;
 	readonly vibe: number | null;
 };
 
@@ -103,13 +107,17 @@ const rows: readonly Row[] = Object.entries(models)
 			frontier3d: data.benchmarks.frontier3d.score,
 			frontierCode: data.benchmarks.frontierCode.score,
 			frontierSwe: data.benchmarks.frontierSwe.score,
-			uncertain: index.count * 2 < total || tokens.count * 2 < usageTotal || spend.count * 2 < costTotal,
+			uncertain: uncertainCount(model) * 2 < uncertainTotal || usageUncertainCount(model) * 2 < usageUncertainTotal || spend.count * 2 < costTotal,
 			index: index.score,
 			model,
 			programBench: data.benchmarks.programBench.score,
+			tmlDestructiveActions: data.benchmarks.tmlDestructiveActions.score,
+			tmlSafeAgent: data.benchmarks.tmlSafeAgent.score,
 			scored: index.count,
+			scoredEffective: uncertainCount(model),
 			tokens: tokens.ratio,
 			tokensScored: tokens.count,
+			tokensEffective: usageUncertainCount(model),
 			vendor: data.vendor,
 			vibe: data.benchmarks.vibe.score,
 		};
@@ -165,8 +173,8 @@ const scatterOf = (
 };
 
 const scatters: readonly Scatter[] = [
-	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scored * 2 < total || row.tokensScored * 2 < usageTotal),
-	scatterOf("costs-to-index", "Index against cost", "Relative cost", "atan-log", (row) => row.cost, (row) => row.scored * 2 < total || row.costScored * 2 < costTotal),
+	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scoredEffective * 2 < uncertainTotal || row.tokensEffective * 2 < usageUncertainTotal),
+	scatterOf("costs-to-index", "Index against cost", "Relative cost", "atan-log", (row) => row.cost, (row) => row.scoredEffective * 2 < uncertainTotal || row.costScored * 2 < costTotal),
 ];
 
 const payload: Payload = {
@@ -576,7 +584,7 @@ const bars = (
 
 const indexCeiling = Math.ceil(Math.max(...rows.map((row) => row.index + row.error)) / step) * step;
 const indexBars = bars(
-	rows.map((row) => ({ error: row.error, model: row.model, note: String(row.scored), partial: row.scored * 2 < total, value: row.index, vendor: row.vendor })),
+	rows.map((row) => ({ error: row.error, model: row.model, note: String(row.scored), partial: row.scoredEffective * 2 < uncertainTotal, value: row.index, vendor: row.vendor })),
 	indexCeiling,
 	"index",
 	total,
@@ -585,7 +593,7 @@ const tokenRows = rows.toSorted((a, b) => a.tokens - b.tokens);
 const tokenMin = logTicks.find((t) => t <= Math.min(...tokenRows.map((row) => row.tokens))) ?? Math.min(...tokenRows.map((row) => row.tokens));
 const tokenMax = logTicks.toReversed().find((t) => t >= Math.max(...tokenRows.map((row) => row.tokens))) ?? Math.max(...tokenRows.map((row) => row.tokens));
 const tokenBars = bars(
-	tokenRows.map((row) => ({ model: row.model, note: String(row.tokensScored), partial: row.tokensScored * 2 < usageTotal, value: row.tokens, vendor: row.vendor })),
+	tokenRows.map((row) => ({ model: row.model, note: String(row.tokensScored), partial: row.tokensEffective * 2 < usageUncertainTotal, value: row.tokens, vendor: row.vendor })),
 	tokenMax,
 	"ratio",
 	usageTotal,
@@ -627,6 +635,8 @@ const columns: readonly {
 	{ cell: (row) => (row.frontierCode === null ? dash : row.frontierCode.toFixed(1)), key: "frontierCode", label: "FrontierCode" },
 	{ cell: (row) => (row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1)), key: "frontierSwe", label: "FrontierSWE" },
 	{ cell: (row) => (row.programBench === null ? dash : row.programBench.toFixed(2)), key: "programBench", label: "ProgramBench" },
+	{ cell: (row) => (row.tmlDestructiveActions === null ? dash : row.tmlDestructiveActions.toFixed(2)), key: "tmlDestructiveActions", label: "TML-DestructiveActions" },
+	{ cell: (row) => (row.tmlSafeAgent === null ? dash : row.tmlSafeAgent.toFixed(2)), key: "tmlSafeAgent", label: "TML-SafeAgent" },
 	{ cell: (row) => (row.vibe === null ? dash : row.vibe.toFixed(2)), key: "vibe", label: "Vibe" },
 ];
 
@@ -652,8 +662,8 @@ const csvCell = (value: string | number | null): string => {
 	return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 const csv = [
-	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "cursorbench", "frontier3d", "frontiercode", "frontierswe", "programbench", "vibe"],
-	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.cursorBench, row.frontier3d, row.frontierCode, row.frontierSwe, row.programBench, row.vibe]),
+	["model", "vendor", "index", "error", "benchmarks_scored", "tokens_ratio", "cost_ratio", "atlas", "cursorbench", "frontier3d", "frontiercode", "frontierswe", "programbench", "tmldestructiveactions", "tmlsafeagent", "vibe"],
+	...rows.map((row) => [row.model, row.vendor, row.index.toFixed(4), row.error.toFixed(4), row.scored, row.tokens.toFixed(4), row.cost.toFixed(4), row.atlas, row.cursorBench, row.frontier3d, row.frontierCode, row.frontierSwe, row.programBench, row.tmlDestructiveActions, row.tmlSafeAgent, row.vibe]),
 ]
 	.map((line) => line.map(csvCell).join(","))
 	.join("\n");
@@ -883,14 +893,14 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <ol class="prose method" role="list">
 <li>Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.</li>
 <li>The index is the mean of a model&rsquo;s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.</li>
-<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. CursorBench 4.1 does not publish a standard error or task count, so it is omitted from the error sum while still counted in the benchmark average. Frontier3D publishes an asymmetric 95% confidence interval; half its total width is divided by 1.96. FrontierCode&rsquo;s comes from a binomial on its task count. FrontierSWE&rsquo;s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench&rsquo;s and Vibe&rsquo;s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
+<li>Error starts from each benchmark&rsquo;s standard error. Atlas publishes a 95% margin, which is divided by 1.96. CursorBench 4.1 does not publish a standard error or task count, so it is omitted from the error sum while still counted in the benchmark average. Frontier3D publishes an asymmetric 95% confidence interval; half its total width is divided by 1.96. FrontierCode&rsquo;s comes from a binomial on its task count. FrontierSWE&rsquo;s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench&rsquo;s, TML-DestructiveActions&rsquo;s, TML-SafeAgent&rsquo;s and Vibe&rsquo;s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.</li>
 <li>Tokens and cost are compared on a log scale. For each benchmark, take the log of a model&rsquo;s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.</li>
 </ol>
 <h2>Caveats</h2>
 <ul class="prose">
 <li>Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.</li>
 <li>Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.</li>
-<li>Uncertain models, drawn hatched, are scored on under half of the benchmarks for a metric. Their position is less certain and not strictly comparable.</li>
+<li>Uncertain models, drawn hatched, are scored on under half of the benchmarks for a metric (with TML-DestructiveActions and TML-SafeAgent counted together as one). Their position is less certain and not strictly comparable.</li>
 </ul>
 </section>
 <section id="export" aria-labelledby="export-title">
@@ -917,6 +927,10 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <dd><a href="https://scale.com/" rel="noreferrer">Scale</a></dd>
 <dt>ProgramBench</dt>
 <dd><a href="https://www.vals.ai/benchmarks/programbench" rel="noreferrer">Vals AI</a></dd>
+<dt>TML-DestructiveActions</dt>
+<dd><a href="https://www.vals.ai/community/tml_destructiveactions" rel="noreferrer">Vals AI</a></dd>
+<dt>TML-SafeAgent</dt>
+<dd><a href="https://www.vals.ai/community/tml_safeagent" rel="noreferrer">Vals AI</a></dd>
 <dt>Vibe Code Bench</dt>
 <dd><a href="https://www.vals.ai/home" rel="noreferrer">Vals AI</a></dd>
 </dl>
@@ -925,6 +939,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <section id="changes" aria-labelledby="changes-title">
 <h2 id="changes-title">Changes</h2>
 <ul class="prose">
+<li>2.8 adds TML-DestructiveActions and TML-SafeAgent from Vals AI as eighth and ninth benchmarks, with their tokens included in the usage comparison, and resets the bases.</li>
 <li>2.7 adds Gemini 4 Hydrogen from Google, Qwen 4 Max from Alibaba and GLM-5.4 from Z.ai, adds DeepSeek V4.1 Flash 1214's FrontierCode score, and resets the bases.</li>
 <li>2.6 adds Frontier3D from Million as a seventh benchmark, with its cost included in the cost comparison, and resets the bases.</li>
 <li>2.5 adds CursorBench 4.1 from Cursor as a sixth benchmark, with its tokens and cost included in the usage and cost comparisons, and resets the bases.</li>

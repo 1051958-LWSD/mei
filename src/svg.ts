@@ -1,8 +1,8 @@
 import { cost, costTotal } from "./costs.ts";
 import { models, type Vendor } from "./data.ts";
 import { pareto } from "./pareto.ts";
-import { result, total } from "./index.ts";
-import { usage, usageTotal } from "./tokens.ts";
+import { result, total, uncertainCount, uncertainTotal } from "./index.ts";
+import { usage, usageTotal, usageUncertainCount, usageUncertainTotal } from "./tokens.ts";
 
 export const colors = {
 	bar: "#ececec",
@@ -187,8 +187,10 @@ type Row = {
 	readonly index: number;
 	readonly error: number;
 	readonly scored: number;
+	readonly scoredEffective: number;
 	readonly tokens: number;
 	readonly tokensScored: number;
+	readonly tokensEffective: number;
 	readonly cost: number;
 	readonly costScored: number;
 };
@@ -205,8 +207,10 @@ const rows: readonly Row[] = Object.entries(models)
 			index: idx.score,
 			model,
 			scored: idx.count,
+			scoredEffective: uncertainCount(model),
 			tokens: tok.ratio,
 			tokensScored: tok.count,
+			tokensEffective: usageUncertainCount(model),
 			vendor: data.vendor,
 		};
 	})
@@ -378,7 +382,7 @@ export function index(): string {
 		error: row.error,
 		errorText: `\u00b1${row.error.toFixed(2)}`,
 		model: row.model,
-		partial: row.scored * 2 < total,
+		partial: row.scoredEffective * 2 < uncertainTotal,
 		tooltip: `${row.model}: ${row.index.toFixed(2)} \u00b1${row.error.toFixed(2)}${row.scored < total ? ` (scored on ${row.scored} of ${total} evaluations)` : ""}`,
 		value: row.index,
 		valueText: row.index.toFixed(2),
@@ -398,7 +402,7 @@ export function tokens(): string {
 	const ceiling = LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio;
 	const items = sorted.map((row) => ({
 		model: row.model,
-		partial: row.tokensScored * 2 < usageTotal,
+		partial: row.tokensEffective * 2 < usageUncertainTotal,
 		tooltip: `${row.model}: ${row.tokens.toFixed(2)}\u00d7 typical token usage${row.tokensScored < usageTotal ? ` (reported on ${row.tokensScored} of ${usageTotal} benchmarks)` : ""}`,
 		value: row.tokens,
 		valueText: `${row.tokens.toFixed(2)}\u00d7`,
@@ -518,7 +522,7 @@ const renderScatter = (options: {
 
 	const points = rows.map((row) => ({
 		error: row.error,
-		uncertain: row.scored * 2 < total || partialRatio(row),
+		uncertain: row.scoredEffective * 2 < uncertainTotal || partialRatio(row),
 		model: row.model,
 		ratio: ratio(row),
 		score: row.index,
@@ -659,9 +663,9 @@ const renderScatter = (options: {
 	axisNodes.push(textNode(xLabel, left + PLOT_W / 2, xLabelBaseline, FONT_SIZE, colors.muted, "middle", used));
 
 	const desc = rows
-		.map((row) => `${row.model}: ${ratio(row).toFixed(2)}\u00d7 ${unitLabel}, index ${row.index.toFixed(2)}${row.scored * 2 < total || partialRatio(row) ? " (uncertain)" : ""}`)
+		.map((row) => `${row.model}: ${ratio(row).toFixed(2)}\u00d7 ${unitLabel}, index ${row.index.toFixed(2)}${row.scoredEffective * 2 < uncertainTotal || partialRatio(row) ? " (uncertain)" : ""}`)
 		.join(", ");
-	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scored * 2 < total || partialRatio(row), vendor: row.vendor })));
+	const patterns = partialPatterns(rows.map((row) => ({ model: row.model, partial: row.scoredEffective * 2 < uncertainTotal || partialRatio(row), vendor: row.vendor })));
 	const vw = num(width);
 	const vh = num(height);
 	return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${vw} ${vh}" width="${vw}" height="${vh}"><title>${esc(title)}</title><desc>${esc(desc)}</desc><rect width="100%" height="100%" fill="${colors.halo}"/><defs>${glyphDefs(used)}${patterns}</defs>${gridNodes.join("")}${leaderNodes.join("")}${labelNodes.join("")}${dotNodes.join("")}${legendNodes.join("")}${axisNodes.join("")}${legendTextNodes.join("")}</svg>`;
@@ -670,7 +674,7 @@ const renderScatter = (options: {
 export function tokensToIndex(): string {
 	return renderScatter({
 		mode: "log",
-		partialRatio: (row) => row.tokensScored * 2 < usageTotal,
+		partialRatio: (row) => row.tokensEffective * 2 < usageUncertainTotal,
 		ratio: (row) => row.tokens,
 		ratioTooltip: (row) => `${row.tokens.toFixed(2)}\u00d7 typical token usage${row.tokensScored < usageTotal ? ` (${row.tokensScored} of ${usageTotal} benchmarks)` : ""}`,
 		title: "Tokens to index",
