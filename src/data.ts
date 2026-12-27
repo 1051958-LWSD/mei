@@ -86,7 +86,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 74.88, margin: 3.9, tokens: 6760000, cost: 2.1 },
 		},
 	},
-	"sol-6.2": {
+	"6.2-sol": {
 		vendor: "openai",
 		benchmarks: {
 			atlas: { score: 60.48, margin: 5.9, tokens: null, cost: 194.83 },
@@ -98,7 +98,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 79.48, margin: 3.66, tokens: 13910000, cost: 3.23 },
 		},
 	},
-	"astra-6.3": {
+	"6.3-astra": {
 		vendor: "openai",
 		benchmarks: {
 			atlas: { score: null, margin: null, tokens: null, cost: null },
@@ -110,7 +110,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 85.22, margin: 2.62, tokens: 21690000, cost: 16.01 },
 		},
 	},
-	"terra-6.1": {
+	"6.1-terra": {
 		vendor: "openai",
 		benchmarks: {
 			atlas: { score: 57.69, margin: 5.94, tokens: null, cost: 176.16 },
@@ -194,7 +194,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 70.94, margin: 4.28, tokens: 7950000, cost: 0.05 },
 		},
 	},
-	"luna-6": {
+	"6-luna": {
 		vendor: "openai",
 		benchmarks: {
 			atlas: { score: 50.8, margin: 6.02, tokens: null, cost: 17.27 },
