@@ -7,9 +7,9 @@ export type IndexResult = {
 	readonly count: number;
 };
 
-type BenchmarkKey = "atlas" | "cursorBench" | "frontier3d" | "frontierCode" | "frontierSwe" | "programBench" | "tmlDestructiveActions" | "tmlSafeAgent" | "vibe";
+type BenchmarkKey = "atlas" | "cursorBench" | "frontier3d" | "frontierCode" | "frontierSwe" | "programBench" | "teslaBench" | "tmlDestructiveActions" | "tmlSafeAgent" | "vibe";
 
-const benchmarks: readonly BenchmarkKey[] = ["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"];
+const benchmarks: readonly BenchmarkKey[] = ["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "teslaBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"];
 
 export const total = benchmarks.length;
 
@@ -23,7 +23,7 @@ const standardError = (model: string, key: BenchmarkKey): number | null => {
 	if (key === "atlas") {
 		return models[model]!.benchmarks.atlas.margin! / ATLAS_Z;
 	}
-	if (key === "cursorBench") {
+	if (key === "cursorBench" || key === "teslaBench") {
 		return null;
 	}
 	if (key === "frontier3d") {
@@ -104,7 +104,7 @@ export function uncertainCount(model: string): number {
 		throw new Error(`Unknown model: ${model}`);
 	}
 	const b = entry.benchmarks;
-	const nonTml = (["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "vibe"] as const).filter(
+	const nonTml = (["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "teslaBench", "vibe"] as const).filter(
 		(key) => b[key].score !== null,
 	).length;
 	const hasTml = b.tmlDestructiveActions.score !== null || b.tmlSafeAgent.score !== null ? 1 : 0;

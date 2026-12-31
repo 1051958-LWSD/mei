@@ -6,9 +6,9 @@ export type UsageResult = {
 	readonly count: number;
 };
 
-type TokenBenchmark = "cursorBench" | "frontierCode" | "programBench" | "tmlDestructiveActions" | "tmlSafeAgent" | "vibe";
+type TokenBenchmark = "cursorBench" | "frontierCode" | "programBench" | "teslaBench" | "tmlDestructiveActions" | "tmlSafeAgent" | "vibe";
 
-const benchmarks: readonly TokenBenchmark[] = ["cursorBench", "frontierCode", "programBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"];
+const benchmarks: readonly TokenBenchmark[] = ["cursorBench", "frontierCode", "programBench", "teslaBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"];
 
 export const usageTotal = benchmarks.length;
 
@@ -43,7 +43,7 @@ export function usageUncertainCount(model: string): number {
 		throw new Error(`Unknown model: ${model}`);
 	}
 	const b = entry.benchmarks;
-	const nonTml = (["cursorBench", "frontierCode", "programBench", "vibe"] as const).filter(
+	const nonTml = (["cursorBench", "frontierCode", "programBench", "teslaBench", "vibe"] as const).filter(
 		(key) => b[key].tokens !== null,
 	).length;
 	const hasTml = b.tmlDestructiveActions.tokens !== null || b.tmlSafeAgent.tokens !== null ? 1 : 0;

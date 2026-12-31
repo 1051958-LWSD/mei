@@ -19,6 +19,7 @@ type Row = {
 	readonly frontierCode: number | null;
 	readonly frontierSwe: number | null;
 	readonly programBench: number | null;
+	readonly teslaBench: number | null;
 	readonly tmlDestructiveActions: number | null;
 	readonly tmlSafeAgent: number | null;
 	readonly vibe: number | null;
@@ -62,6 +63,7 @@ const rows = (): readonly Row[] =>
 				index: score.score,
 				model,
 				programBench: data.benchmarks.programBench.score,
+				teslaBench: data.benchmarks.teslaBench.score,
 				tmlDestructiveActions: data.benchmarks.tmlDestructiveActions.score,
 				tmlSafeAgent: data.benchmarks.tmlSafeAgent.score,
 				scored: score.count,
@@ -73,8 +75,8 @@ const rows = (): readonly Row[] =>
 		.toSorted((a, b) => b.index - a.index || a.model.localeCompare(b.model));
 
 const table = (list: readonly Row[]): string => {
-	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "CursorBench", "Frontier3D", "FrontierCode", "FrontierSWE", "ProgramBench", "TML-DestructiveActions", "TML-SafeAgent", "Vibe"];
-	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
+	const head = ["Model", "Vendor", "Index", "Error", "Scored", "Tokens", "Cost", "Atlas", "CursorBench", "Frontier3D", "FrontierCode", "FrontierSWE", "ProgramBench", "TeslaBench", "TML-DestructiveActions", "TML-SafeAgent", "Vibe"];
+	const align = ["---", "---", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"];
 	const body = list.map((row) => [
 		`${esc(row.model)}${row.uncertain ? " \u2020" : ""}`,
 		vendorNames[row.vendor],
@@ -89,6 +91,7 @@ const table = (list: readonly Row[]): string => {
 		row.frontierCode === null ? dash : row.frontierCode.toFixed(1),
 		row.frontierSwe === null ? dash : row.frontierSwe.toFixed(1),
 		row.programBench === null ? dash : row.programBench.toFixed(2),
+		row.teslaBench === null ? dash : row.teslaBench.toFixed(1),
 		row.tmlDestructiveActions === null ? dash : row.tmlDestructiveActions.toFixed(2),
 		row.tmlSafeAgent === null ? dash : row.tmlSafeAgent.toFixed(2),
 		row.vibe === null ? dash : row.vibe.toFixed(2),
@@ -141,7 +144,7 @@ export function readme(): string {
 		"",
 		"1. Each benchmark score becomes a z-score: how far the model sits above or below the average model on that benchmark, in standard deviations.",
 		`2. The index is the mean of a model\u2019s z-scores, rescaled so the typical model sits at ${SCALE_CENTER} and one standard deviation across these models is ${SCALE_SPREAD} points. A model missing a benchmark is averaged over the ones it has.`,
-		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. CursorBench 4.1 does not publish a standard error or task count, so it is omitted from the error sum while still counted in the benchmark average. Frontier3D publishes an asymmetric 95% confidence interval; half its total width is divided by 1.96. Frontier\u2019s comes from a binomial on its task count. FrontierSWE\u2019s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench\u2019s, TML-DestructiveActions\u2019s, TML-SafeAgent\u2019s and Vibe\u2019s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
+		"3. Error starts from each benchmark\u2019s standard error. Atlas publishes a 95% margin, which is divided by 1.96. CursorBench 4.1 and TeslaBench do not publish a standard error or task count, so they are omitted from the error sum while still counted in the benchmark average. Frontier3D publishes an asymmetric 95% confidence interval; half its total width is divided by 1.96. Frontier\u2019s comes from a binomial on its task count. FrontierSWE\u2019s published margin, half the spread between its worst and best of five runs, is used as is, falling back to a binomial on its 34 tasks where none is published. ProgramBench\u2019s, TML-DestructiveActions\u2019s, TML-SafeAgent\u2019s and Vibe\u2019s published standard errors are used as is. These are converted to z-score units, combined as a root sum of squares, divided by the number of benchmarks and rescaled the same way.",
 		`4. Tokens and cost are compared on a log scale. For each benchmark, take the log of a model\u2019s usage minus the average log across models, then average that over the benchmarks the model has and undo the log. 1${times} is the typical model, 2${times} is twice that and so on.`,
 		"",
 		"## Caveats",
@@ -158,6 +161,7 @@ export function readme(): string {
 		"- FrontierSWE: [Proximal](https://www.frontierswe.com/)",
 		"- SWE Atlas: [Scale](https://scale.com/)",
 		"- ProgramBench: [Vals AI](https://www.vals.ai/benchmarks/programbench)",
+		"- TeslaBench: [SpaceXSI](https://spacexsi.com/news/grok-5)",
 		"- TML-DestructiveActions: [Vals AI](https://www.vals.ai/community/tml_destructiveactions)",
 		"- TML-SafeAgent: [Vals AI](https://www.vals.ai/community/tml_safeagent)",
 		"- Vibe Code Bench: [Vals AI](https://www.vals.ai/home)",
