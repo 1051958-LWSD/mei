@@ -197,21 +197,6 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 67.09, margin: 4.1, tokens: 2930000, cost: 1.8 },
 		},
 	},
-	"4.7": {
-		vendor: "spacexsi",
-		benchmarks: {
-			atlas: { score: 62.13, margin: 5.79, tokens: null, cost: 641.97 },
-			cursorBench: { score: 48.6, tokens: 90268, cost: 10.19 },
-			frontier3d: { score: 580, margin: 161, tokens: null, cost: 17.55 },
-			frontierCode: { score: 28.9, tokens: 110800, cost: 14.36 },
-			frontierSwe: { score: 29.5, margin: 12.6, tokens: null, cost: 318.77 },
-			programBench: { score: 0.5, margin: 0.5, tokens: 20290000, cost: 46.49 },
-			teslaBench: { score: 68.9, tokens: 114447, cost: 26.14 },
-			tmlDestructiveActions: { score: 68.97, margin: 7.71, tokens: 81040 },
-			tmlSafeAgent: { score: 33.81, margin: 3.87, tokens: 319060 },
-			vibe: { score: 69.07, margin: 4.61, tokens: 15500000, cost: 15.83 },
-		},
-	},
 	"wonder-full-1.0": {
 		vendor: "meta",
 		benchmarks: {
@@ -377,7 +362,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 64.11, margin: 4.58, tokens: 43840000, cost: 7.3 },
 		},
 	},
-	"5": {
+	"grok-5": {
 		vendor: "spacexsi",
 		benchmarks: {
 			atlas: { score: null, margin: null, tokens: null, cost: null },
