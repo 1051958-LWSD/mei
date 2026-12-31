@@ -268,6 +268,20 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 71.46, margin: 4.31, tokens: 28140000, cost: 7.49 },
 		},
 	},
+	"k3.2-flash": {
+		vendor: "moonshot",
+		benchmarks: {
+			atlas: { score: null, margin: null, tokens: null, cost: null },
+			cursorBench: { score: null, tokens: null, cost: null },
+			frontier3d: { score: null, margin: null, tokens: null, cost: null },
+			frontierCode: { score: null, tokens: null, cost: null },
+			frontierSwe: { score: 46.2, margin: null, tokens: null, cost: null },
+			programBench: { score: null, margin: null, tokens: null, cost: null },
+			tmlDestructiveActions: { score: null, margin: null, tokens: null },
+			tmlSafeAgent: { score: null, margin: null, tokens: null },
+			vibe: { score: 86.49, margin: 2.49, tokens: 19740000, cost: 0.49 },
+		},
+	},
 	"m4": {
 		vendor: "minimax",
 		benchmarks: {
