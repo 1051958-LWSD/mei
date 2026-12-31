@@ -1,4 +1,4 @@
-import { cost, costTotal } from "./costs.ts";
+import { cost, costTotal, costUncertainCount, costUncertainTotal } from "./costs.ts";
 import { models, type Vendor } from "./data.ts";
 import { pareto } from "./pareto.ts";
 import { result, total, uncertainCount, uncertainTotal } from "./index.ts";
@@ -193,6 +193,7 @@ type Row = {
 	readonly tokensEffective: number;
 	readonly cost: number;
 	readonly costScored: number;
+	readonly costEffective: number;
 };
 
 const rows: readonly Row[] = Object.entries(models)
@@ -202,6 +203,7 @@ const rows: readonly Row[] = Object.entries(models)
 		const sp = cost(model);
 		return {
 			cost: sp.ratio,
+			costEffective: costUncertainCount(model),
 			costScored: sp.count,
 			error: idx.error,
 			index: idx.score,
@@ -422,7 +424,7 @@ export function costs(): string {
 	const ceiling = LOG_TICKS.toReversed().find((t) => t >= maxRatio) ?? maxRatio;
 	const items = sorted.map((row) => ({
 		model: row.model,
-		partial: row.costScored * 2 < costTotal,
+		partial: row.costEffective * 2 < costUncertainTotal,
 		tooltip: `${row.model}: ${row.cost.toFixed(2)}\u00d7 typical cost${row.costScored < costTotal ? ` (reported on ${row.costScored} of ${costTotal} benchmarks)` : ""}`,
 		value: row.cost,
 		valueText: `${row.cost.toFixed(2)}\u00d7`,
@@ -686,7 +688,7 @@ export function tokensToIndex(): string {
 export function costsToIndex(): string {
 	return renderScatter({
 		mode: "atan-log",
-		partialRatio: (row) => row.costScored * 2 < costTotal,
+		partialRatio: (row) => row.costEffective * 2 < costUncertainTotal,
 		ratio: (row) => row.cost,
 		ratioTooltip: (row) => `${row.cost.toFixed(2)}\u00d7 typical cost${row.costScored < costTotal ? ` (${row.costScored} of ${costTotal} benchmarks)` : ""}`,
 		title: "Costs to index",

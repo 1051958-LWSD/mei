@@ -11,7 +11,7 @@ type BenchmarkKey = "atlas" | "cursorBench" | "frontier3d" | "frontierCode" | "f
 
 const benchmarks: readonly BenchmarkKey[] = ["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "teslaBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"];
 
-export const total = benchmarks.length;
+export const total = benchmarks.length - 1;
 
 const benchmarkStats = BENCHMARK_STATS;
 
@@ -72,9 +72,19 @@ const rawMeans = Object.fromEntries(
 
 const indexStats = INDEX_STATS;
 
+const scoredCount = (model: string): number => {
+	const b = models[model]!.benchmarks;
+	const other = (["atlas", "frontier3d", "frontierCode", "frontierSwe", "programBench", "tmlDestructiveActions", "tmlSafeAgent", "vibe"] as const).filter(
+		(key) => b[key].score !== null,
+	).length;
+	const hasCursorTesla = b.cursorBench.score !== null || b.teslaBench.score !== null ? 1 : 0;
+	return other + hasCursorTesla;
+};
+
 const results = Object.fromEntries(
 	Object.keys(models).map((model) => {
-		const { count, mean } = rawMeans[model]!;
+		const { count: rawCount, mean } = rawMeans[model]!;
+		const count = scoredCount(model);
 		const score = SCALE_CENTER + SCALE_SPREAD * ((mean - indexStats.mean) / indexStats.std);
 		const zErrors = benchmarks
 			.map((key) => {
@@ -83,7 +93,7 @@ const results = Object.fromEntries(
 			})
 			.filter((se): se is number => se !== null);
 		const rss = Math.sqrt(zErrors.reduce((sum, se) => sum + se ** 2, 0));
-		const error = (rss / count) * (SCALE_SPREAD / indexStats.std);
+		const error = (rss / rawCount) * (SCALE_SPREAD / indexStats.std);
 		return [model, { count, error, score }] as const;
 	}),
 );
@@ -96,7 +106,7 @@ export function result(model: string): IndexResult {
 	return value;
 }
 
-export const uncertainTotal = benchmarks.length - 1;
+export const uncertainTotal = benchmarks.length - 2;
 
 export function uncertainCount(model: string): number {
 	const entry = models[model];
@@ -104,9 +114,10 @@ export function uncertainCount(model: string): number {
 		throw new Error(`Unknown model: ${model}`);
 	}
 	const b = entry.benchmarks;
-	const nonTml = (["atlas", "cursorBench", "frontier3d", "frontierCode", "frontierSwe", "programBench", "teslaBench", "vibe"] as const).filter(
+	const standalone = (["atlas", "frontier3d", "frontierCode", "frontierSwe", "programBench", "vibe"] as const).filter(
 		(key) => b[key].score !== null,
 	).length;
+	const hasCursorTesla = b.cursorBench.score !== null || b.teslaBench.score !== null ? 1 : 0;
 	const hasTml = b.tmlDestructiveActions.score !== null || b.tmlSafeAgent.score !== null ? 1 : 0;
-	return nonTml + hasTml;
+	return standalone + hasCursorTesla + hasTml;
 }

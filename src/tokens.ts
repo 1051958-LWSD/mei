@@ -35,7 +35,7 @@ export function usage(model: string): UsageResult {
 	return value;
 }
 
-export const usageUncertainTotal = benchmarks.length - 1;
+export const usageUncertainTotal = benchmarks.length - 2;
 
 export function usageUncertainCount(model: string): number {
 	const entry = models[model];
@@ -43,9 +43,10 @@ export function usageUncertainCount(model: string): number {
 		throw new Error(`Unknown model: ${model}`);
 	}
 	const b = entry.benchmarks;
-	const nonTml = (["cursorBench", "frontierCode", "programBench", "teslaBench", "vibe"] as const).filter(
+	const standalone = (["frontierCode", "programBench", "vibe"] as const).filter(
 		(key) => b[key].tokens !== null,
 	).length;
+	const hasCursorTesla = b.cursorBench.tokens !== null || b.teslaBench.tokens !== null ? 1 : 0;
 	const hasTml = b.tmlDestructiveActions.tokens !== null || b.tmlSafeAgent.tokens !== null ? 1 : 0;
-	return nonTml + hasTml;
+	return standalone + hasCursorTesla + hasTml;
 }

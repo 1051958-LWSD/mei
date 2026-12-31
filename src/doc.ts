@@ -1,6 +1,6 @@
 import { SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
-import { cost, costTotal } from "./costs.ts";
+import { cost, costUncertainCount, costUncertainTotal } from "./costs.ts";
 import { result, total, uncertainCount, uncertainTotal } from "./index.ts";
 import { usage, usageUncertainCount, usageUncertainTotal } from "./tokens.ts";
 
@@ -59,7 +59,7 @@ const rows = (): readonly Row[] =>
 				frontier3d: data.benchmarks.frontier3d.score,
 				frontierCode: data.benchmarks.frontierCode.score,
 				frontierSwe: data.benchmarks.frontierSwe.score,
-				uncertain: uncertainCount(model) * 2 < uncertainTotal || usageUncertainCount(model) * 2 < usageUncertainTotal || spend.count * 2 < costTotal,
+				uncertain: uncertainCount(model) * 2 < uncertainTotal || usageUncertainCount(model) * 2 < usageUncertainTotal || costUncertainCount(model) * 2 < costUncertainTotal,
 				index: score.score,
 				model,
 				programBench: data.benchmarks.programBench.score,
@@ -151,7 +151,7 @@ export function readme(): string {
 		"",
 		"- Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.",
 		"- Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.",
-		"- Uncertain models are scored on under half of the benchmarks for a metric (with TML-DestructiveActions and TML-SafeAgent counted together as one). Their position is less certain and not strictly comparable.",
+		"- Uncertain models are scored on under half of the benchmarks for a metric (with CursorBench and TeslaBench, and TML-DestructiveActions and TML-SafeAgent, each counted together as one). Their position is less certain and not strictly comparable.",
 		"",
 		"## Credits",
 		"",

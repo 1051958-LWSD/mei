@@ -6,17 +6,17 @@ export const FRONTIER_SWE_TASKS = 34;
 export const VERSION = "2.9";
 
 export const BENCHMARK_STATS = {
-	atlas: { mean: 64.5276923076923, std: 7.43281203008365 },
-	cursorBench: { mean: 56.275, std: 9.146549895999039 },
-	frontier3d: { mean: 1044.9, std: 384.29375482825634 },
-	frontierCode: { mean: 36.925000000000004, std: 11.35822939546477 },
-	frontierSwe: { mean: 46.52, std: 14.608819254135499 },
-	programBench: { mean: 8.25, std: 8.97287579318916 },
-	teslaBench: { mean: 80.21428571428571, std: 4.905806638618178 },
-	tmlDestructiveActions: { mean: 90.19499999999998, std: 10.01487768272783 },
-	tmlSafeAgent: { mean: 58.18500000000001, std: 30.596384590340083 },
-	vibe: { mean: 74.70791666666668, std: 6.303499014546515 },
+	atlas: { mean: 64.7275, std: 7.702699878397619 },
+	cursorBench: { mean: 56.78666666666666, std: 9.22213761674712 },
+	frontier3d: { mean: 1096.5555555555557, std: 370.6855843826892 },
+	frontierCode: { mean: 37.46, std: 11.533880526518384 },
+	frontierSwe: { mean: 47.73571428571429, std: 14.369839801416276 },
+	programBench: { mean: 9.11111111111111, std: 9.057770690216397 },
+	teslaBench: { mean: 82.10000000000001, std: 1.7851237118661156 },
+	tmlDestructiveActions: { mean: 93.22714285714285, std: 6.408970753752037 },
+	tmlSafeAgent: { mean: 61.66714285714287, std: 31.190868954270076 },
+	vibe: { mean: 74.95304347826087, std: 6.326102883589692 },
 } as const;
-export const INDEX_STATS = { mean: -0.05772350537865588, std: 0.8415903124559495 } as const;
-export const TOKENS_LOG_MEANS = { cursorBench: 11.645536745636008, frontierCode: 11.268416444579229, programBench: 17.784760547820955, teslaBench: 11.756632598303407, tmlDestructiveActions: 11.537520906678512, tmlSafeAgent: 13.0174320196018, vibe: 16.825739221087748 } as const;
-export const COST_LOG_MEANS = { atlas: 5.925160415129868, cursorBench: 1.215152458155347, frontier3d: 2.0576486844147865, frontierCode: 0.7743015451846477, frontierSwe: 4.176901685726618, programBench: 2.4829811231872467, teslaBench: 3.1472971604035265, vibe: 1.2779816256549983 } as const;
+export const INDEX_STATS = { mean: -0.09644393943402839, std: 0.8453630732177837 } as const;
+export const TOKENS_LOG_MEANS = { cursorBench: 11.661203308525621, frontierCode: 11.24527873733149, programBench: 17.92177795296652, teslaBench: 11.774760179234413, tmlDestructiveActions: 11.571067016357931, tmlSafeAgent: 13.066617386422774, vibe: 16.837451770618106 } as const;
+export const COST_LOG_MEANS = { atlas: 5.880211985255177, cursorBench: 1.1414021655500612, frontier3d: 1.9679369882484434, frontierCode: 0.6482918772889522, frontierSwe: 3.97845566649216, programBench: 2.332285999574441, teslaBench: 3.127935569104768, vibe: 1.2134631366011757 } as const;

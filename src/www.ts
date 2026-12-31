@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { SCALE_CENTER, SCALE_SPREAD, VERSION } from "./constants.ts";
 import { models, type Vendor } from "./data.ts";
 import { result, total, uncertainCount, uncertainTotal } from "./index.ts";
-import { cost, costTotal } from "./costs.ts";
+import { cost, costTotal, costUncertainCount, costUncertainTotal } from "./costs.ts";
 import { pareto } from "./pareto.ts";
 import { colors, hatch, tint, vendors } from "./svg.ts";
 import { usage, usageTotal, usageUncertainCount, usageUncertainTotal } from "./tokens.ts";
@@ -20,6 +20,7 @@ type Row = {
 	readonly tokensEffective: number;
 	readonly cost: number;
 	readonly costScored: number;
+	readonly costEffective: number;
 	readonly uncertain: boolean;
 	readonly atlas: number | null;
 	readonly cursorBench: number | null;
@@ -102,13 +103,14 @@ const rows: readonly Row[] = Object.entries(models)
 		return {
 			atlas: data.benchmarks.atlas.score,
 			cost: spend.ratio,
+			costEffective: costUncertainCount(model),
 			costScored: spend.count,
 			cursorBench: data.benchmarks.cursorBench.score,
 			error: index.error,
 			frontier3d: data.benchmarks.frontier3d.score,
 			frontierCode: data.benchmarks.frontierCode.score,
 			frontierSwe: data.benchmarks.frontierSwe.score,
-			uncertain: uncertainCount(model) * 2 < uncertainTotal || usageUncertainCount(model) * 2 < usageUncertainTotal || spend.count * 2 < costTotal,
+			uncertain: uncertainCount(model) * 2 < uncertainTotal || usageUncertainCount(model) * 2 < usageUncertainTotal || costUncertainCount(model) * 2 < costUncertainTotal,
 			index: index.score,
 			model,
 			programBench: data.benchmarks.programBench.score,
@@ -176,7 +178,7 @@ const scatterOf = (
 
 const scatters: readonly Scatter[] = [
 	scatterOf("tokens-to-index", "Index against tokens", "Relative token usage", "log", (row) => row.tokens, (row) => row.scoredEffective * 2 < uncertainTotal || row.tokensEffective * 2 < usageUncertainTotal),
-	scatterOf("costs-to-index", "Index against cost", "Relative cost", "atan-log", (row) => row.cost, (row) => row.scoredEffective * 2 < uncertainTotal || row.costScored * 2 < costTotal),
+	scatterOf("costs-to-index", "Index against cost", "Relative cost", "atan-log", (row) => row.cost, (row) => row.scoredEffective * 2 < uncertainTotal || row.costEffective * 2 < costUncertainTotal),
 ];
 
 const payload: Payload = {
@@ -606,7 +608,7 @@ const costRows = rows.toSorted((a, b) => a.cost - b.cost);
 const costMin = logTicks.find((t) => t <= Math.min(...costRows.map((row) => row.cost))) ?? Math.min(...costRows.map((row) => row.cost));
 const costMax = logTicks.toReversed().find((t) => t >= Math.max(...costRows.map((row) => row.cost))) ?? Math.max(...costRows.map((row) => row.cost));
 const costBars = bars(
-	costRows.map((row) => ({ model: row.model, note: String(row.costScored), partial: row.costScored * 2 < costTotal, value: row.cost, vendor: row.vendor })),
+	costRows.map((row) => ({ model: row.model, note: String(row.costScored), partial: row.costEffective * 2 < costUncertainTotal, value: row.cost, vendor: row.vendor })),
 	costMax,
 	"ratio",
 	costTotal,
@@ -903,7 +905,7 @@ ${section("table", "Table", `Sort by any column. A dash means the model was not 
 <ul class="prose">
 <li>Errors combine the benchmarks as if they were independent, so they may understate the real uncertainty.</li>
 <li>Scores are relative to this set of models, using fixed averages and spreads. They are not absolute units.</li>
-<li>Uncertain models, drawn hatched, are scored on under half of the benchmarks for a metric (with TML-DestructiveActions and TML-SafeAgent counted together as one). Their position is less certain and not strictly comparable.</li>
+<li>Uncertain models, drawn hatched, are scored on under half of the benchmarks for a metric (with CursorBench and TeslaBench, and TML-DestructiveActions and TML-SafeAgent, each counted together as one). Their position is less certain and not strictly comparable.</li>
 </ul>
 </section>
 <section id="export" aria-labelledby="export-title">

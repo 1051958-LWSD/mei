@@ -34,3 +34,18 @@ export function cost(model: string): CostResult {
 	}
 	return value;
 }
+
+export const costUncertainTotal = benchmarks.length - 1;
+
+export function costUncertainCount(model: string): number {
+	const entry = models[model];
+	if (entry === undefined) {
+		throw new Error(`Unknown model: ${model}`);
+	}
+	const b = entry.benchmarks;
+	const standalone = (["atlas", "frontier3d", "frontierCode", "frontierSwe", "programBench", "vibe"] as const).filter(
+		(key) => b[key].cost !== null,
+	).length;
+	const hasCursorTesla = b.cursorBench.cost !== null || b.teslaBench.cost !== null ? 1 : 0;
+	return standalone + hasCursorTesla;
+}
