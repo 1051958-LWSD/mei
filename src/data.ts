@@ -62,7 +62,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 83.52, margin: 3.25, tokens: 34710000, cost: 22.13 },
 		},
 	},
-	"neon-4": {
+	"4-neon": {
 		vendor: "google",
 		benchmarks: {
 			atlas: { score: 72.01, margin: 5.45, tokens: null, cost: 991.4 },
@@ -77,7 +77,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 80.23, margin: 3.25, tokens: 18460000, cost: 6.76 },
 		},
 	},
-	"carbon-4": {
+	"4-carbon": {
 		vendor: "google",
 		benchmarks: {
 			atlas: { score: 71.45, margin: 5.46, tokens: null, cost: 949.11 },
@@ -317,7 +317,7 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 72.93, margin: 4.08, tokens: 40510000, cost: 0.56 },
 		},
 	},
-	"hydrogen-4": {
+	"4-hydrogen": {
 		vendor: "google",
 		benchmarks: {
 			atlas: { score: 71.98, margin: 5.44, tokens: null, cost: 761.76 },
