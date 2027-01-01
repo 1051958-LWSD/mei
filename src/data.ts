@@ -317,21 +317,6 @@ export const models: Readonly<Record<string, ModelData>> = {
 			vibe: { score: 72.93, margin: 4.08, tokens: 40510000, cost: 0.56 },
 		},
 	},
-	"4-hydrogen": {
-		vendor: "google",
-		benchmarks: {
-			atlas: { score: 71.98, margin: 5.44, tokens: null, cost: 761.76 },
-			cursorBench: { score: 61.4, tokens: 205981, cost: 8.09 },
-			frontier3d: { score: null, margin: null, tokens: null, cost: null },
-			frontierCode: { score: 38.9, tokens: 153700, cost: 4.95 },
-			frontierSwe: { score: 53.1, margin: 8, tokens: null, cost: 61.79 },
-			programBench: { score: null, margin: null, tokens: null, cost: null },
-			teslaBench: { score: null, tokens: null, cost: null },
-			tmlDestructiveActions: { score: null, margin: null, tokens: null },
-			tmlSafeAgent: { score: null, margin: null, tokens: null },
-			vibe: { score: 76.16, margin: 3.76, tokens: 17300000, cost: 4.55 },
-		},
-	},
 	"4-max": {
 		vendor: "alibaba",
 		benchmarks: {
